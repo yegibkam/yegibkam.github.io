@@ -12,11 +12,17 @@ h1,h2{font-family:Cairo,sans-serif;line-height:1.15;margin:0}
 .hero{background:#1b2a6b;color:#fff;padding:56px 20px 64px;text-align:center}
 .hero h1{font-size:clamp(44px,11vw,72px);font-weight:800}
 .hero p{max-width:34em;margin:14px auto 28px;color:#c9d0f2}
-.tag{display:inline-block;background:#ffd23f;color:#141a33;font-family:Cairo;font-weight:800;font-size:22px;padding:14px 28px;border-radius:16px}
+.tag{display:inline-block;background:#ffd23f;color:#141a33;font-family:Cairo;font-weight:800;font-size:22px;padding:14px 28px;border-radius:16px;text-decoration:none}
+.soon{display:block;margin-top:14px;color:#c9d0f2;font-size:15px}
 .wrap{max-width:900px;margin:0 auto;padding:40px 20px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
 .step{background:#fff;border-radius:18px;padding:22px;border:1px solid #e3e0d6}
 .step b{display:block;font-family:Cairo;font-size:22px;color:#1b2a6b}
+.wl{background:#fff;border-radius:22px;border:2px solid #ffd23f;padding:24px 16px;margin-top:40px}
+.wl h2{font-size:30px;text-align:center}
+.wl p{text-align:center;margin:8px 0 16px}
+.wl iframe{width:100%;height:760px;border:0}
+.wl a{color:#1b2a6b}
 footer{text-align:center;padding:30px 20px;color:#5a6080;font-size:14px}
 footer a{color:#1b2a6b}
 </style>
@@ -25,7 +31,8 @@ footer a{color:#1b2a6b}
 <header class="hero">
 <h1>يجيب كام؟</h1>
 <p>صوّر أي حاجة بالموبايل، والذكاء الاصطناعي يقولك هي إيه، وسعرها التقريبي في السوق المصري، وفين تبيعها. ولو نبات عيان، يقولك ماله.</p>
-<span class="tag">قريبًا على Google Play</span>
+<a class="tag" href="#waitlist">عرّفني أول ما ينزل 🔔</a>
+<span class="soon">قريبًا على Google Play</span>
 </header>
 <main class="wrap">
 <h2 style="font-size:32px;margin-bottom:20px">إزاي بيشتغل</h2>
@@ -34,6 +41,12 @@ footer a{color:#1b2a6b}
 <div class="step"><b>٢. اعرف سعرها</b>سعر تقريبي بالجنيه حسب السوق المصري ودرجة التأكد.</div>
 <div class="step"><b>٣. بيعها</b>أماكن مناسبة للبيع وإعلان جاهز تنسخه وتنشره.</div>
 </div>
+<section class="wl" id="waitlist">
+<h2>سجّل في قايمة الانتظار</h2>
+<p>أول ما التطبيق ينزل هنبعتلك رسالة على الواتساب، ومعاها تحليلات مجانية.</p>
+<iframe src="https://docs.google.com/forms/d/e/1FAIpQLSdytfH0b0opONj40nK1KIWg3AfKaY2_uVvKUN6uA5EijAobRQ/viewform?embedded=true" loading="lazy" title="قايمة الانتظار">جاري التحميل…</iframe>
+<p>الفورم مش ظاهر؟ <a href="https://docs.google.com/forms/d/e/1FAIpQLSdytfH0b0opONj40nK1KIWg3AfKaY2_uVvKUN6uA5EijAobRQ/viewform">افتحه من هنا</a></p>
+</section>
 </main>
 <footer>© يجيب كام؟ · <a href="privacy.html">سياسة الخصوصية</a></footer>
 </body>
