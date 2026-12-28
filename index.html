@@ -80,7 +80,7 @@ footer a{color:#1b2a6b}
 (() => {
   // الأرقام حقيقية من السيرفر. لو السيرفر مش متاح، العدّاد ما بيظهرش.
   // كل رقم بيظهر لما يوصل للحد ده، عشان ما يبانش "٠ مشترك" في الأول. خليهم 0 لو عايزهم يظهروا على طول.
-  const SHOW_FROM = { visitors: 100, users: 20 };
+  const SHOW_FROM = { visitors: 0, users: 0 };
   let vid = '';
   try { vid = localStorage.getItem('yk_vid') || ''; } catch {}
   if (!/^[a-f0-9]{32}$/.test(vid)) {
