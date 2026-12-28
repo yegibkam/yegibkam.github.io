@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معروض للبيع - يجيب كام؟</title>
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b2a6b">
+<meta name="description" content="حاجات معروضة للبيع في مصر، وكل حاجة معاها تقدير «يجيب كام؟» لسعرها في السوق.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/yk.css">
+<style>
+.hero{padding:4px 16px 22px}
+.hero h1{font-size:clamp(30px,8vw,42px)}
+.hero p{color:#c9d0f2;margin:6px 0 0}
+main{padding:16px}
+.search{display:flex;gap:8px;margin-bottom:12px}
+.search input{flex:1;font-size:17px;padding:14px 16px;border-radius:14px;border:2px solid var(--blue)}
+.search .btn{min-height:52px;padding:0 18px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.filters input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:16px}
+.count{font-size:14px;color:var(--mute);margin:0 0 10px}
+.filters select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:16px;color:var(--ink)}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;scrollbar-width:none}
+.cats button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;width:84px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:8px 4px;cursor:pointer;font-size:12px;line-height:1.3;color:var(--ink);text-align:center}
+.cats button i{font-style:normal;font-size:24px}
+.cats button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.item{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:var(--ink);display:flex;flex-direction:column}
+.item img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#e9e6dc}
+.item .b{padding:10px}
+.item .t{font-weight:600;font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .p{font-family:Cairo;font-weight:800;font-size:20px;color:var(--blue)}
+.item .e{font-size:12px;background:var(--tag);border-radius:8px;padding:1px 6px;display:inline-block}
+.item .m{font-size:12px;color:var(--mute);margin-top:4px}
+.empty{text-align:center;padding:30px 10px}
+.item{position:relative}
+.item.feat{border:2px solid var(--hot)}
+.cnd{position:absolute;top:8px;inset-inline-end:8px;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;color:#fff;background:#4a5568}.cnd.new{background:#1f9d55}
+.star{position:absolute;top:8px;inset-inline-start:8px;background:var(--hot);color:#fff;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:600}
+.fhead{font-family:Cairo;font-size:19px;margin:4px 0 8px}
+.more{width:100%;margin-top:14px}
+</style>
+<script src="assets/i18n.js"></script>
+</head>
+<body>
+<header class="top">
+ <div class="wrap bar"><a class="logo" href="./">يجيب كام؟</a><a class="chip" href="app.html">اعرض حاجتك 📸</a></div>
+ <div class="wrap hero"><h1>معروض للبيع</h1><p>حاجات جديدة ومستعملة. كل إعلان مكتوب عليه بوضوح هو جديد ولا مستعمل، ومعاه تقدير «يجيب كام؟» لسعره في السوق، عشان تعرف السعر عادل ولا لأ.</p></div>
+</header>
+<main class="wrap">
+ <div class="err" id="err" hidden></div>
+ <form class="search" id="sform" role="search"><input type="search" id="q" placeholder="بتدوّر على إيه؟ مثلاً: تلاجة، آيفون 13، كنبة" aria-label="بحث" maxlength="80"><button class="btn blue" type="submit">دوّر</button></form>
+ <div class="cats" id="cats" role="group" aria-label="الأقسام"></div>
+ <div class="filters">
+  <select id="gov" aria-label="المحافظة"><option value="">كل المحافظات</option></select>
+  <select id="cond" aria-label="الحالة"><option value="">جديد ومستعمل</option><option value="new">جديد بس</option><option value="used">مستعمل بس</option></select>
+  <input type="number" id="pmin" inputmode="numeric" min="0" placeholder="السعر من (جنيه)" aria-label="السعر من">
+  <input type="number" id="pmax" inputmode="numeric" min="0" placeholder="لحد (جنيه)" aria-label="السعر لحد">
+  <select id="sort" style="grid-column:1/-1" aria-label="الترتيب"><option value="new">الأحدث</option><option value="cheap">الأرخص</option><option value="pricey">الأغلى</option></select>
+ </div>
+ <p class="count" id="count"></p>
+ <div id="featbox" hidden><div class="fhead">⭐ إعلانات مميزة</div><div class="grid" id="feat"></div><div class="fhead" style="margin-top:18px">أحدث الإعلانات</div></div>
+ <div class="grid" id="grid"></div>
+ <div class="empty card" id="empty" hidden>
+  <h3>مفيش إعلانات هنا لسه</h3>
+  <p class="mute">كن أول واحد يعرض حاجة: صوّرها، اعرف تجيب كام، واعمل إعلان ببلاش.</p>
+  <a class="btn yellow" href="app.html">صوّر واعرض حاجتك 📸</a>
+ </div>
+ <button class="btn ghost more" id="more" hidden>اعرض أكتر</button>
+ <p class="mute">قابل البايع في مكان عام وشوف الحاجة قبل ما تدفع، وما تحوّلش فلوس مقدّم. «يجيب كام؟» مش طرف في البيعة.</p>
+</main>
+<footer class="foot"><a href="app.html">التطبيق</a><a href="terms.html">الشروط</a><a href="privacy.html">الخصوصية</a><a href="https://m.me/yegibkam" target="_blank" rel="noopener" style="white-space:nowrap">💬 تواصل على فيسبوك</a><a href="https://ig.me/m/yegibkam" target="_blank" rel="noopener" style="white-space:nowrap">📷 تواصل على انستجرام</a></footer>
+<script src="assets/config.js"></script>
+<script src="assets/yk.js"></script>
+<script>
+(() => {
+const $ = i => document.getElementById(i);
+const q = new URLSearchParams(location.search);
+const ICONS = {"": "🔎", "phones": "📱", "electronics": "💻", "appliances": "🧺", "furniture": "🛋️", "fashion": "👕", "vehicles": "🚗", "antiques": "🏺", "plants": "🪴", "pets": "🐾", "kids": "🧸", "hobbies": "📚", "tools": "🛠️", "other": "📦", "beauty": "🌸", "gifts": "💐", "stationery": "✏️"};
+let seq = 0, cat = q.get('cat') || '', gov = q.get('gov') || '', term = q.get('q') || '', sort = q.get('sort') || 'new', cond = q.get('cond') || '', pmin = q.get('min') || '', pmax = q.get('max') || '', offset = 0;
+$('q').value = term; $('sort').value = sort; $('cond').value = cond; $('pmin').value = pmin; $('pmax').value = pmax;
+const setErr = t => { $('err').hidden = !t; $('err').textContent = t || ''; };
+function card(l) {
+  const a = document.createElement('a'); a.className = 'item' + (l.featured ? ' feat' : ''); a.href = l.url;
+  if (l.featured) { const s = document.createElement('span'); s.className = 'star'; s.textContent = '⭐ مميز'; a.append(s); }
+  const im = new Image(); im.src = l.image; im.alt = l.title; im.loading = 'lazy';
+  const cn = document.createElement('span'); cn.className = 'cnd' + (l.condition === 'new' ? ' new' : ''); cn.textContent = l.condition === 'new' ? 'جديد' : 'مستعمل'; a.append(cn);
+  const b = document.createElement('div'); b.className = 'b';
+  const t = document.createElement('div'); t.className = 't'; t.textContent = l.title; t.dataset.raw = '';
+  const p = document.createElement('div'); p.className = 'p'; p.textContent = YK.num(l.price) + ' ' + T('ج');
+  b.append(t, p);
+  if (l.est_min || l.est_max) { const e = document.createElement('span'); e.className = 'e'; e.textContent = T('تقدير:') + ' ' + (l.est_min && l.est_max && l.est_min !== l.est_max ? `${YK.num(l.est_min)}–${YK.num(l.est_max)}` : YK.num(l.est_min || l.est_max)); b.append(e); }
+  const m = document.createElement('div'); m.className = 'm'; m.textContent = `📍 ${T(l.governorate)}`; b.append(m);
+  a.append(im, b); return a;
+}
+async function load(reset) {
+  const my = ++seq;
+  if (reset) offset = 0;
+  const p = params(); if (offset) p.set('offset', offset);
+  try {
+    const d = await YK.call('/api/listings?' + p, { token: '' });
+    if (my !== seq) return; // فيه بحث أحدث
+    if (reset) { $('grid').textContent = ''; $('feat').textContent = ''; seen.clear(); }
+    if (!$('cats').children.length) {
+      [{ id: '', name: 'الكل' }, ...d.cats].forEach(c => {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c.id;
+        const ic = document.createElement('i'); ic.textContent = ICONS[c.id] || '📦'; ic.setAttribute('aria-hidden', 'true');
+        b.append(ic, document.createTextNode(c.name));
+        b.setAttribute('aria-pressed', String(c.id === cat));
+        b.onclick = () => { cat = c.id; document.querySelectorAll('#cats button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); sync(); load(true); };
+        $('cats').append(b);
+      });
+      d.govs.forEach(g => { const o = document.createElement('option'); o.value = g; o.textContent = g; $('gov').append(o); });
+      $('gov').value = gov;
+    }
+    (d.featured || []).forEach(l => { seen.add(l.id); $('feat').append(card(l)); });
+    if (reset) $('featbox').hidden = !(d.featured || []).length;
+    d.listings.forEach(l => { if (seen.has(l.id)) return; seen.add(l.id); $('grid').append(card(l)); });
+    offset += d.listings.length;
+    const n = $('grid').children.length + $('feat').children.length;
+    $('empty').hidden = !!n;
+    const filtered = term || cat || gov || cond || pmin || pmax;
+    $('count').textContent = n ? (filtered ? L(`لقينا ${YK.num(n)}${d.listings.length === 24 ? '+' : ''} إعلان`, `Found ${YK.num(n)}${d.listings.length === 24 ? '+' : ''} listings`) : '') : '';
+    $('empty').querySelector('h3').textContent = filtered ? 'مفيش إعلانات بالمواصفات دي لسه' : 'مفيش إعلانات هنا لسه';
+    $('more').hidden = d.listings.length < 24;
+  } catch (e) { setErr(YK.msg(e.code)); }
+}
+const seen = new Set();
+function params() {
+  const p = new URLSearchParams();
+  if (term) p.set('q', term); if (cat) p.set('cat', cat); if (gov) p.set('gov', gov); if (cond) p.set('cond', cond);
+  if (sort !== 'new') p.set('sort', sort); if (pmin) p.set('min', pmin); if (pmax) p.set('max', pmax);
+  return p;
+}
+const sync = () => { try { history.replaceState(null, '', '?' + params()); } catch {} };
+$('gov').onchange = () => { gov = $('gov').value; sync(); load(true); };
+$('cond').onchange = () => { cond = $('cond').value; sync(); load(true); };
+$('sort').onchange = () => { sort = $('sort').value; sync(); load(true); };
+$('sform').onsubmit = e => { e.preventDefault(); term = $('q').value.trim(); pmin = $('pmin').value; pmax = $('pmax').value; $('q').blur(); sync(); load(true); };
+['pmin', 'pmax'].forEach(i => $(i).onchange = () => { pmin = $('pmin').value; pmax = $('pmax').value; sync(); load(true); });
+$('more').onclick = () => load(false);
+load(true);
+})();
+</script>
+</body>
+</html>

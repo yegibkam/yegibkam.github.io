@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>يجيب كام؟ - صوّر أي حاجة واعرف سعرها</title>
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b2a6b">
 <meta name="description" content="يجيب كام؟ تطبيق مصري: صوّر أي حاجة بالموبايل، والذكاء الاصطناعي يقولك هي إيه وسعرها التقريبي في السوق المصري وفين تبيعها.">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -25,29 +26,102 @@ h1,h2{font-family:Cairo,sans-serif;line-height:1.15;margin:0}
 .wl a{color:#1b2a6b}
 footer{text-align:center;padding:30px 20px;color:#5a6080;font-size:14px}
 footer a{color:#1b2a6b}
+.ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tag2{display:inline-block;background:transparent;color:#fff;border:2px solid #ffd23f;font-family:Cairo;font-weight:800;font-size:20px;padding:12px 24px;border-radius:16px;text-decoration:none}
+.latest{margin-top:40px}
+.hsearch{display:flex;gap:8px;margin-bottom:14px}.hsearch input{flex:1;font:inherit;font-size:17px;padding:12px 14px;border:2px solid #1b2a6b;border-radius:14px;min-width:0}.hsearch button{font:inherit;font-family:Cairo;font-weight:800;background:#1b2a6b;color:#fff;border:0;border-radius:14px;padding:0 20px;cursor:pointer}
+.lhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px}
+.lhead a{color:#1b2a6b;font-weight:600}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.li{background:#fff;border:1px solid #e3e0d6;border-radius:16px;overflow:hidden;text-decoration:none;color:#141a33}
+.li img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#e9e6dc;display:block}
+.li div{padding:8px 10px}.li b{display:block;font-size:14px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li span{font-family:Cairo;font-weight:800;color:#1b2a6b}
+.stats{display:flex;justify-content:center;gap:10px;margin:28px auto 0;max-width:440px}
+.stat{flex:1 1 0;background:#ffffff14;border:1px solid #ffffff26;border-radius:16px;padding:12px 10px}
+.stat b{display:block;font-family:Cairo;font-weight:800;font-size:32px;color:#ffd23f;line-height:1.2}
+.stat span{font-size:14px;color:#c9d0f2}
 </style>
+<script src="assets/i18n.js"></script>
 </head>
 <body>
 <header class="hero">
 <h1>يجيب كام؟</h1>
 <p>صوّر أي حاجة بالموبايل، والذكاء الاصطناعي يقولك هي إيه، وسعرها التقريبي في السوق المصري، وفين تبيعها. ولو نبات عيان، يقولك ماله.</p>
-<a class="tag" href="#waitlist">عرّفني أول ما ينزل 🔔</a>
-<span class="soon">قريبًا على Google Play</span>
+<div class="ctas"><a class="tag" href="app.html">جرّبه دلوقتي ببلاش 📸</a><a class="tag2" href="market.html">🛍️ اتفرّج على المعروض للبيع</a></div>
+<span class="soon">3 تحليلات مجانية · ادخل بحساب جوجل في ثانية · <a href="#waitlist" style="color:#ffd23f">عرّفني لما ينزل على Google Play</a></span>
+<div class="stats" id="stats" hidden aria-live="polite">
+<div class="stat" id="bv" hidden><b id="sv">0</b><span>زائر للموقع</span></div>
+<div class="stat" id="bu" hidden><b id="su">0</b><span>مشترك في التطبيق</span></div>
+</div>
 </header>
 <main class="wrap">
 <h2 style="font-size:32px;margin-bottom:20px">إزاي بيشتغل</h2>
 <div class="steps">
 <div class="step"><b>١. صوّر</b>موبايل قديم، عفش، أنتيكة، أو أي حاجة عايز تعرف سعرها.</div>
 <div class="step"><b>٢. اعرف سعرها</b>سعر تقريبي بالجنيه حسب السوق المصري ودرجة التأكد.</div>
-<div class="step"><b>٣. بيعها</b>أماكن مناسبة للبيع وإعلان جاهز تنسخه وتنشره.</div>
+<div class="step"><b>٣. بيعها</b>اعرضها للبيع ببلاش، جديدة أو مستعملة (وده بيبان بوضوح على الإعلان)، وخد لينك تنشره على فيسبوك وواتساب. <a href="market.html">شوف المعروض</a></div>
 </div>
+<section class="latest" id="latest" hidden>
+<div class="lhead"><h2 style="font-size:28px">أحدث المعروض للبيع</h2><a href="market.html">شوف الكل ←</a></div>
+<form class="hsearch" action="market.html" role="search"><input type="search" name="q" placeholder="بتدوّر على حاجة معينة؟ اكتبها هنا" aria-label="بحث في المعروض" maxlength="80"><button type="submit">دوّر</button></form>
+<div class="lgrid" id="lgrid"></div>
+</section>
 <section class="wl" id="waitlist">
-<h2>سجّل في قايمة الانتظار</h2>
+<h2>عرّفني لما ينزل على Google Play</h2>
 <p>أول ما التطبيق ينزل هنبعتلك رسالة على الواتساب، ومعاها تحليلات مجانية.</p>
 <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSdytfH0b0opONj40nK1KIWg3AfKaY2_uVvKUN6uA5EijAobRQ/viewform?embedded=true" loading="lazy" title="قايمة الانتظار">جاري التحميل…</iframe>
 <p>الفورم مش ظاهر؟ <a href="https://docs.google.com/forms/d/e/1FAIpQLSdytfH0b0opONj40nK1KIWg3AfKaY2_uVvKUN6uA5EijAobRQ/viewform">افتحه من هنا</a></p>
 </section>
 </main>
-<footer>© يجيب كام؟ · <a href="privacy.html">سياسة الخصوصية</a></footer>
+<footer>© يجيب كام؟ · <a href="app.html">التطبيق</a> · <a href="market.html">معروض للبيع</a> · <a href="topup.html">الشحن</a> · <a href="terms.html">الشروط</a> · <a href="refund.html">الاسترجاع</a> · <a href="privacy.html">الخصوصية</a> · <a href="https://m.me/yegibkam" target="_blank" rel="noopener">💬 فيسبوك</a> · <a href="https://ig.me/m/yegibkam" target="_blank" rel="noopener">📷 انستجرام</a></footer>
+<script src="assets/config.js"></script>
+<script>
+(() => {
+  // الأرقام حقيقية من السيرفر. لو السيرفر مش متاح، العدّاد ما بيظهرش.
+  // كل رقم بيظهر لما يوصل للحد ده، عشان ما يبانش "٠ مشترك" في الأول. خليهم 0 لو عايزهم يظهروا على طول.
+  const SHOW_FROM = { visitors: 100, users: 20 };
+  let vid = '';
+  try { vid = localStorage.getItem('yk_vid') || ''; } catch {}
+  if (!/^[a-f0-9]{32}$/.test(vid)) {
+    vid = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem('yk_vid', vid); } catch {}
+  }
+  const fmt = n => Number(n).toLocaleString(window.YK_LANG === 'en' ? 'en-US' : 'ar-EG');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const count = (el, to) => {
+    if (still || to < 10) { el.textContent = fmt(to); return; }
+    const t0 = performance.now(), d = 1200;
+    const step = t => { const k = Math.min(1, (t - t0) / d); el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  fetch(window.YK_API + '/api/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ vid }) })
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => {
+      const v = d.visitors >= SHOW_FROM.visitors, u = d.users >= SHOW_FROM.users;
+      if (!v && !u) return;
+      document.getElementById('stats').hidden = false;
+      document.getElementById('bv').hidden = !v; document.getElementById('bu').hidden = !u;
+      if (v) count(document.getElementById('sv'), d.visitors);
+      if (u) count(document.getElementById('su'), d.users);
+    })
+    .catch(() => {});
+  document.querySelector('.hsearch').addEventListener('submit', e => { e.preventDefault(); const v = e.target.q.value.trim(); location.href = 'market.html' + (v ? '?q=' + encodeURIComponent(v) : ''); });
+  // أحدث 4 إعلانات (المميزة الأول)
+  fetch(window.YK_API + '/api/listings').then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+    const items = [...(d.featured || []), ...(d.listings || [])].slice(0, 4);
+    if (!items.length) return;
+    const g = document.getElementById('lgrid');
+    items.forEach(l => {
+      const a = document.createElement('a'); a.className = 'li'; a.href = l.url;
+      const im = new Image(); im.src = l.image; im.alt = l.title; im.loading = 'lazy';
+      const box = document.createElement('div'), t = document.createElement('b'), pr = document.createElement('span');
+      t.textContent = l.title; t.dataset.raw = ''; pr.textContent = T(l.condition === 'new' ? 'جديد' : 'مستعمل') + ' · ' + fmt(l.price) + ' ' + T('جنيه');
+      box.append(t, pr); a.append(im, box); g.append(a);
+    });
+    document.getElementById('latest').hidden = false;
+  }).catch(() => {});
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>يجيب كام؟ - صوّر واعرف السعر</title>
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b2a6b">
+<meta name="description" content="صوّر أي حاجة بالموبايل، والذكاء الاصطناعي يقولك هي إيه وسعرها التقريبي في السوق المصري وفين تبيعها.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/yk.css">
+<style>
+.hero{padding:6px 16px 30px}
+.hero p{margin:4px 0 18px;color:#c9d0f2}
+.shot{position:relative;display:grid;place-items:center;border:3px dashed #ffd23f88;border-radius:22px;min-height:min(56vh,400px);background:#ffffff0d;overflow:hidden}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hint{text-align:center;padding:20px}
+.lens{width:92px;height:92px;border-radius:50%;background:var(--tag);display:grid;place-items:center;margin:0 auto 12px;box-shadow:0 0 0 10px #ffd23f2e}
+.hint b{display:block;font-family:Cairo;font-size:22px}
+.hint span{color:#c9d0f2;font-size:14px}
+.over{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;font-size:0;border:0}
+.shot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3}
+.snap{position:absolute;bottom:16px;inset-inline:16px;z-index:4}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.mode{position:relative;background:#ffffff14;border:2px solid transparent;border-radius:14px;padding:10px 12px;cursor:pointer;color:#fff}
+.mode input{position:absolute;opacity:0}
+.mode b{display:block;font-family:Cairo;font-size:17px}
+.mode span{font-size:13px;color:#c9d0f2}
+.mode:has(input:checked){border-color:var(--tag);background:#ffd23f1f}
+.top textarea{margin-top:12px;border:0;background:#ffffff14;color:#fff;min-height:50px;resize:vertical}
+.top textarea::placeholder{color:#aab3e0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.row .yellow{flex:1 1 220px}
+.alt{background:#ffffff1f;color:#fff;position:relative;overflow:hidden}
+.costline{margin-top:10px;color:var(--tag);font-size:15px;min-height:1.6em}
+main{padding:22px 16px 10px}
+.tag{position:relative;background:var(--tag);color:#141a33;border-radius:18px;padding:22px;margin-bottom:16px}
+.tag::before{content:"";position:absolute;top:22px;inset-inline-start:-11px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.kind{display:inline-block;background:#141a33;color:var(--tag);border-radius:99px;padding:2px 12px;font-size:14px;font-weight:600}
+.tag h2{font-size:clamp(24px,6vw,32px);margin:10px 0 6px}
+.price{font-family:Cairo;font-weight:800;font-size:clamp(34px,10vw,50px);line-height:1.1}
+.price small{font-size:.45em;font-weight:600}
+.conf{margin-top:12px;height:8px;border-radius:9px;background:#141a3326;overflow:hidden}
+.conf i{display:block;height:100%;background:#141a33}
+.ad{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;margin:6px 0 10px}
+.plant{border-color:var(--ok)} .plant h3{color:var(--ok)}
+.warn{border-inline-start:4px solid var(--hot);padding-inline-start:10px;margin-top:10px;font-size:15px}
+.src a{overflow-wrap:anywhere}
+.invite{background:var(--blue);color:#fff;border:0}
+.invite .mute{color:#c9d0f2}
+.dots{display:flex;gap:6px;margin:8px 0}
+.dots i{width:28px;height:10px;border-radius:9px;background:#ffffff33}
+.dots i.on{background:var(--tag)}
+.linkbox{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.linkbox input{flex:1 1 200px;direction:ltr;text-align:left;background:#ffffff1a;color:#fff;border:0}
+.loginbox{margin:0 0 14px;background:#ffffff14;border:2px solid var(--tag);border-radius:16px;padding:14px;text-align:center}
+.loginbox b{display:block;font-family:Cairo;font-size:19px;color:var(--tag)}
+.loginbox span{display:block;color:#c9d0f2;font-size:14px;margin-bottom:10px}
+#gbtn{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;min-height:44px}
+#gbtn input{max-width:220px}
+.sell{border:2px solid var(--tag)}
+.sell select,.sell input[type=number]{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;font-size:16px;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acond{margin:10px 0}
+.cond{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:6px 0 2px}.cond span{font-weight:700}.cond label{display:flex;gap:6px;align-items:center;font-weight:500}
+.agree{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:14px}
+.agree input{margin-top:5px;width:18px;height:18px}
+.done{background:#e8f6ee;border:2px solid var(--ok);border-radius:14px;padding:12px;margin-top:12px}
+.done input{direction:ltr;text-align:left;margin:8px 0}
+.shares{display:flex;gap:8px;flex-wrap:wrap}.shares .btn{flex:1 1 120px;min-height:46px}
+.wa{background:#25d366;color:#fff}.fb{background:#1877f2;color:#fff}
+.mine{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.mine img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#ddd}
+.mine{flex-wrap:wrap}.mine>div:not(.boost){flex:1 1 0}.mine .btn{min-height:38px;padding:0 12px;font-size:14px}
+.boost{display:flex;gap:6px;flex-wrap:wrap;flex:0 0 100%;margin-top:4px}
+.boost .btn{flex:1 1 auto;min-height:36px;font-size:13px;white-space:nowrap;background:#fff8dc;color:var(--ink);border:1px solid var(--tag)}
+.badge{display:table;margin:2px 0;white-space:nowrap;background:var(--hot);color:#fff;border-radius:99px;padding:0 8px;font-size:12px;margin-inline-start:6px}
+.tips{background:#fffbe6;border:1px dashed var(--tag);border-radius:14px;padding:4px 14px;margin-top:12px}
+.tips summary{cursor:pointer;font-weight:600;padding:8px 0;list-style-position:inside}
+.tips ul{margin:0 0 8px;padding-inline-start:20px;font-size:15px}.tips li{margin:5px 0}
+.phint{margin-top:8px;color:#c9d0f2;font-size:14px}
+.bal{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+</style>
+<script src="assets/i18n.js"></script>
+</head>
+<body>
+<header class="top">
+ <div class="wrap bar"><a class="logo" href="./">يجيب كام؟</a><span style="display:flex;gap:6px"><a class="chip" href="market.html">🛍️ المعروض</a><a class="chip" id="chip" href="topup.html">...</a></span></div>
+ <div class="wrap hero">
+  <p>صوّر أي حاجة، وأنا أقولك هي إيه، وتتباع بكام في مصر، وفين تبيعها.</p>
+  <div class="loginbox" id="loginbox" hidden>
+   <b>ادخل بحساب جوجل وخد 3 تحليلات مجانية 🎁</b>
+   <span>من غير كلمة سر ولا تسجيل، ورصيدك بيفضل محفوظ لو غيّرت موبايلك.</span>
+   <div id="gbtn"></div>
+  </div>
+  <form class="loginbox" id="phonebox" hidden>
+   <b>آخر خطوة: رقم موبايلك 📱</b>
+   <span>اكتب الرقم اللي هتحوّل منه لما تشحن رصيد. ده اللي بنتأكد بيه إن الحساب بتاعك، ومش بيظهر لحد.</span>
+   <div style="display:flex;gap:8px"><input id="myphone" type="tel" inputmode="numeric" maxlength="14" placeholder="01012345678" aria-label="رقم الموبايل" dir="ltr" style="flex:1;min-width:0;border-radius:12px;border:0;padding:12px;font:inherit;font-size:18px">
+   <button class="btn yellow" id="savephone" type="submit" style="width:auto;padding:0 22px">حفظ</button></div>
+  </form>
+  <div class="loginbox" id="verifybox" hidden>
+   <b>فعّل رقمك بالواتساب عشان تاخد تحليلاتك المجانية ✅</b>
+   <span>دوس على الزرار، هيفتحلك الواتساب برسالة جاهزة، ابعتها بس من غير ما تغيّر فيها حاجة. التفعيل بيتم في ثواني.</span>
+   <button class="btn yellow" id="verifygo" type="button">💬 فعّل بالواتساب</button>
+   <span id="verifywait" class="mute" hidden>مستنيين رسالتك... أول ما توصل الصفحة هتتحدّث لوحدها.</span>
+  </div>
+  <div class="shot" id="shot">
+   <div class="hint" id="hint">
+    <div class="lens"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#141a33" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg></div>
+    <b>اضغط وصوّر</b><span>أو اختار صورة من الموبايل</span>
+   </div>
+   <video id="vid" playsinline muted hidden></video>
+   <button class="over" id="tap" aria-label="افتح الكاميرا"></button>
+   <button class="btn yellow snap" id="snap" hidden>التقط الصورة</button>
+  </div>
+  <div class="phint">💡 للتقدير الأدق: صوّر في نور النهار، على خلفية سادة، والحاجة كلها باينة.</div>
+  <div class="modes" role="radiogroup" aria-label="نوع التحليل">
+   <label class="mode"><input type="radio" name="mode" value="search" checked><b>🔍 بحث في الأسعار</b><span>أدق، بيدور على أسعار النهارده · نقطتين (5 جنيه)</span></label>
+   <label class="mode"><input type="radio" name="mode" value="quick"><b>⚡ تقدير سريع</b><span>أسرع وأرخص · نقطة واحدة (2.5 جنيه)</span></label>
+  </div>
+  <div class="cond acond" role="radiogroup" aria-label="حالة الحاجة قبل التحليل"><span>الحاجة دي حالتها إيه؟</span><label><input type="radio" name="acond" value="" checked> مش متأكد</label><label><input type="radio" name="acond" value="used"> مستعملة</label><label><input type="radio" name="acond" value="new"> جديدة (متبرشمة أو في علبتها)</label></div>
+  <textarea id="note" maxlength="300" placeholder="تفاصيل تساعد (اختياري): استعمال سنة، فيه خدش، اللون..."></textarea>
+  <div class="costline" id="costline" aria-live="polite"></div>
+  <div class="row" id="gorow">
+   <button class="btn yellow" id="go" disabled>حلّل الصورة</button>
+   <label class="btn alt">من المعرض<input type="file" id="pic" class="over" accept="image/*" aria-label="اختار صورة من المعرض"></label>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <div class="err" id="err" hidden></div>
+ <section id="res" hidden>
+  <div class="tag">
+   <span class="kind" id="kind"></span>
+   <h2 id="name" data-raw></h2>
+   <div id="desc" data-raw></div>
+   <div class="price" id="price"></div>
+   <div id="basis" data-raw style="font-size:14px;margin-top:4px"></div>
+   <div class="conf"><i id="confbar"></i></div>
+   <div id="conftext" style="font-size:13px;margin-top:4px"></div>
+  </div>
+  <div class="card plant" id="plant" hidden><h3>حالة النبات</h3><div id="pstate" data-raw></div><ul id="ptreat" data-raw></ul>
+   <div class="warn">ده اقتراح مبدئي من صورة، وممكن يغلط. راجع مهندس زراعي قبل ما ترش أي مبيد، والتزم بالجرعة المكتوبة على العبوة.</div></div>
+  <div class="card" id="sellcard"><h3>فين تبيعها</h3><ul id="where" data-raw></ul></div>
+  <div class="card" id="adcard"><h3>إعلان جاهز</h3><div class="ad" id="ad" data-raw></div><button class="btn blue" id="copy">انسخ الإعلان</button></div>
+  <div class="card" id="tipcard"><h3>نصايح تزوّد السعر</h3><ul id="tips" data-raw></ul></div>
+  <div class="card src" id="srccard" hidden><h3>مصادر الأسعار</h3><ul id="src" data-raw></ul></div>
+  <p class="mute">الأسعار تقديرية من الذكاء الاصطناعي، والسعر الحقيقي بيتحدد بالحالة والتفاوض.</p>
+  <div class="card sell" id="sell" hidden>
+   <h3>اعرضها للبيع 🏷️</h3>
+   <p class="mute" style="margin:0">اعمل إعلان في دقيقة، وخد لينك تنشره على فيسبوك وواتساب. أول 3 إعلانات ببلاش لو نشرتها خلال 15 يوم من فتح حسابك، والإعلان المجاني بيفضل 15 يوم. بعد كده الإعلان بـ 4 نقط (10 جنيه) وبيفضل 30 يوم.</p>
+   <details class="tips" open>
+    <summary>📋 إعلانك يتباع أسرع لو…</summary>
+    <ul>
+     <li><b>الصورة واضحة:</b> نور النهار، خلفية سادة، والحاجة كلها في الصورة. لو الصورة مش حلوة، صوّر تاني قبل ما تنشر.</li>
+     <li><b>الحاجة نضيفة:</b> امسحها ونضّفها قبل التصوير، المشتري بيحكم من أول نظرة.</li>
+     <li><b>البيانات دقيقة:</b> الماركة والموديل بالظبط، ومدة الاستعمال، وإيه اللي معاها (العلبة، الشاحن، الفاتورة).</li>
+     <li><b>المقاسات:</b> الطول والعرض والارتفاع للعفش، والمقاس للهدوم والأحذية، والمساحة للموبايلات والأجهزة.</li>
+     <li><b>العيوب بصراحة:</b> أي خدش أو كسر اكتبه. الصراحة بتبني ثقة، والمشتري هيشوفه كده كده.</li>
+     <li><b>السعر معقول:</b> قريب من تقدير «يجيب كام؟». السعر العالي قوي بيخلّي الإعلان يقعد.</li>
+    </ul>
+   </details>
+   <div id="sellform">
+    <label class="f" for="stitle">اسم الحاجة (الماركة والموديل)</label><input type="text" id="stitle" maxlength="100">
+    <div class="two">
+     <div class="f cond" role="radiogroup" aria-label="حالة الحاجة" style="grid-column:1/-1"><span>الحاجة دي جديدة ولا مستعملة؟</span><label><input type="radio" name="cond" value="used" checked> مستعملة</label><label><input type="radio" name="cond" value="new"> جديدة (متبرشمة أو في علبتها ومتستعملتش)</label><small class="mute" style="flex-basis:100%">هيتكتب بوضوح على إعلانك. لو كتبت جديد وهي مستعملة الإعلان بيتشال.</small></div>
+     <div><label class="f" for="sprice">السعر اللي عايزه (جنيه)</label><input type="number" id="sprice" min="1" inputmode="numeric"></div>
+     <div><label class="f" for="scat">القسم</label><select id="scat"></select></div>
+    </div>
+    <div class="two">
+     <div><label class="f" for="sgov">المحافظة</label><select id="sgov"><option value="">اختار</option></select></div>
+     <div><label class="f" for="swa">رقم واتساب</label><input type="tel" id="swa" dir="ltr" placeholder="01012345678" maxlength="14" autocomplete="tel"></div>
+    </div>
+    <label class="f" for="ssize">المقاسات (لو ليها مقاس)</label><input type="text" id="ssize" maxlength="80" placeholder="مثلاً: 180×90×75 سم · مقاس 42 · 256 جيجا">
+    <label class="f" for="sdesc">الحالة والتفاصيل</label><textarea id="sdesc" maxlength="400" rows="3" placeholder="مثلاً: مستعمل سنة، فيه خدش صغير، معاه العلبة والشاحن · أو: جديد بالضمان"></textarea>
+    <div class="mute" id="squal" aria-live="polite"></div>
+    <label class="agree"><input type="checkbox" id="sagree"><span>موافق إن الصورة ورقم الواتساب يظهروا لأي حد يفتح الإعلان، وإن الحاجة دي ملكي ومسموح بيعها.</span></label>
+    <button class="btn yellow" id="spost" style="width:100%;margin-top:14px">انشر الإعلان</button>
+   </div>
+   <div class="err" id="snot" hidden>الحاجة دي مينفعش تتعرض للبيع على «يجيب كام؟». ممنوع التبغ والسجاير الإلكترونية والشيشة، والأسلحة، والأدوية، وأي حاجة ممنوع بيعها قانونًا.</div>
+   <div class="done" id="sdone" hidden>
+    <b>الإعلان اتنشر ✅</b> انشر اللينك ده في جروبات البيع:
+    <input type="text" id="slink" readonly aria-label="لينك الإعلان">
+    <div class="shares"><a class="btn wa" id="swa2" target="_blank" rel="noopener">واتساب</a><a class="btn fb" id="sfb" target="_blank" rel="noopener">فيسبوك</a><button class="btn blue" id="scopy">انسخ اللينك</button></div>
+   </div>
+  </div>
+ </section>
+
+ <div class="card" id="minecard" hidden>
+  <h3>إعلاناتي</h3><div id="mine"></div>
+  <a href="market.html" class="mute">شوف كل المعروض للبيع ←</a>
+ </div>
+
+ <div class="card bal" id="balcard" hidden>
+  <div><h3 style="margin:0">رصيدك</h3><div id="baltext" class="mute"></div></div>
+  <a class="btn yellow" href="topup.html">اشحن رصيد</a>
+ </div>
+
+ <div class="card invite" id="invite" hidden>
+  <h3>ادعي صحابك وخد تحليلات مجانية</h3>
+  <div class="mute">كل صاحبين يجرّبوا التطبيق = تحليل مجاني زيادة ليك (لحد تحليلين).</div>
+  <div class="dots" id="dots"></div>
+  <div id="invtext" class="mute"></div>
+  <div class="linkbox"><input type="text" id="invlink" readonly aria-label="لينك الدعوة"><button class="btn yellow" id="share">ابعت اللينك</button></div>
+ </div>
+</main>
+<footer class="foot"><a href="market.html">معروض للبيع</a><a href="topup.html">الشحن</a><a href="terms.html">الشروط</a><a href="refund.html">الاسترجاع</a><a href="privacy.html">الخصوصية</a><a href="https://m.me/yegibkam" target="_blank" rel="noopener" style="white-space:nowrap">💬 تواصل على فيسبوك</a><a href="https://ig.me/m/yegibkam" target="_blank" rel="noopener" style="white-space:nowrap">📷 تواصل على انستجرام</a></footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/yk.js"></script>
+<script>
+(() => {
+const $ = i => document.getElementById(i);
+let me = null, dataUrl = null, busy = false, stream = null, analysisId = null, lastResult = null, cfg = null;
+const modeVal = () => document.querySelector('input[name=mode]:checked').value;
+const setErr = t => { $('err').hidden = !t; $('err').textContent = t || ''; };
+
+function costText() {
+  if (!me) return '';
+  const m = modeVal(), f = me.free, c = me.credits;
+  if (m === 'search') {
+    if (f.today_available && f.next_is_search) return 'أول تحليل ليك مجاني وبالبحث على النت 🎁';
+    if (c.points >= 2) return L(`هيتخصم نقطتين = 5 جنيه (باقي ${YK.num(c.points)} نقطة)`, `Uses 2 points = 5 EGP (${YK.num(c.points)} pts left)`);
+    if (f.today_available) return 'البحث محتاج رصيد. اختار "تقدير سريع" ويبقى مجاني.';
+    if (f.left > 0) return 'البحث محتاج رصيد، والتقدير السريع المجاني الجاي بكرة.';
+    return 'محتاج تشحن رصيد عشان تكمّل.';
+  }
+  if (f.today_available) return f.next_is_search ? 'أول تحليل ليك مجاني وبالبحث على النت 🎁' : L(`مجاني (فاضل ${YK.num(f.left)} تحليل مجاني)`, `Free (${YK.num(f.left)} free analyses left)`);
+  if (c.points >= 1) return L(`هيتخصم نقطة واحدة = 2.5 جنيه (باقي ${YK.num(c.points)} نقطة)`, `Uses 1 point = 2.5 EGP (${YK.num(c.points)} pts left)`);
+  if (f.left > 0) return 'التحليل المجاني الجاي بكرة، أو اشحن رصيد.';
+  return 'محتاج تشحن رصيد عشان تكمّل.';
+}
+function render() {
+  $('chip').innerHTML = YK.chip(me);
+  $('chip').href = me ? 'topup.html' : '#loginbox';
+  $('loginbox').hidden = !!me;
+  $('phonebox').hidden = !me || !!me.phone;
+  $('verifybox').hidden = !me || !me.phone || !!me.phone_verified || !(cfg && cfg.wa_verify) || !(me.free && me.free.left > 0);
+  $('balcard').hidden = $('invite').hidden = !me;
+  if (!me) { $('costline').textContent = ''; $('go').disabled = true; return; }
+  $('costline').textContent = costText();
+  $('go').disabled = !dataUrl || busy || !me.phone;
+  const c = me.credits;
+  $('balcard').hidden = false;
+  $('baltext').textContent = c.points > 0
+    ? L(`${YK.num(c.points)} نقطة (${YK.egp(c.points)} جنيه) = ${YK.num(c.search_left)} تحليل بالبحث أو ${YK.num(c.quick_left)} سريع · صالح لحد ${YK.date(c.expires_at)}`, `${YK.num(c.points)} points (${YK.egp(c.points)} EGP) = ${YK.num(c.search_left)} price searches or ${YK.num(c.quick_left)} quick · valid until ${YK.date(c.expires_at)}`)
+      + (c.expires_at - Date.now() < 7 * 864e5 ? ' ⚠️ قرّب يخلص' : '')
+    : L(`مفيش رصيد مدفوع. فاضل ${YK.num(me.free.left)} تحليل مجاني.`, `No paid credit. ${YK.num(me.free.left)} free analyses left.`);
+  $('invite').hidden = false;
+  $('dots').innerHTML = Array.from({ length: me.free.invites_max }, (_, i) => `<i class="${i < me.free.invites ? 'on' : ''}"></i>`).join('');
+  $('invtext').textContent = L(`جرّبه ${YK.num(me.free.invites)} من ${YK.num(me.free.invites_max)} صحاب`, `${YK.num(me.free.invites)} of ${YK.num(me.free.invites_max)} friends tried it`);
+  $('invlink').value = me.invite_link;
+}
+document.querySelectorAll('input[name=mode]').forEach(r => r.onchange = render);
+
+const shrink = (src, m = 1024, q = 0.85) => new Promise((ok, no) => {
+  const im = new Image();
+  im.onload = () => {
+    const s = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    ok(c.toDataURL('image/jpeg', q));
+  };
+  im.onerror = no; im.src = src;
+});
+async function pick(blobOrFile) {
+  try {
+    dataUrl = await shrink(URL.createObjectURL(blobOrFile));
+    $('shot').querySelector('img')?.remove();
+    const im = new Image(); im.src = dataUrl; im.alt = 'الصورة اللي هتتحلل'; $('shot').prepend(im);
+    $('hint').hidden = true; setErr(''); render();
+  } catch { setErr('مقدرتش أفتح الصورة، جرّب صورة تانية.'); }
+}
+$('pic').onchange = e => { if (e.target.files[0]) pick(e.target.files[0]); e.target.value = ''; };
+const stopCam = () => { stream?.getTracks().forEach(t => t.stop()); stream = null; $('vid').hidden = true; $('snap').hidden = true; };
+$('tap').onclick = async () => {
+  if (stream) return;
+  if (!navigator.mediaDevices?.getUserMedia) { setErr('الكاميرا مش متاحة هنا. استخدم "من المعرض".'); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const v = $('vid'); v.srcObject = stream; v.hidden = false; $('snap').hidden = false; await v.play(); setErr('');
+  } catch { stopCam(); setErr('مقدرتش أفتح الكاميرا. اسمح للموقع يستخدم الكاميرا من إعدادات المتصفح، أو استخدم "من المعرض".'); }
+};
+$('snap').onclick = () => {
+  const v = $('vid'), c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext('2d').drawImage(v, 0, 0); stopCam(); c.toBlob(b => b && pick(b), 'image/jpeg', 0.9);
+};
+
+const list = (id, a) => { const ul = $(id); ul.textContent = ''; (a || []).forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.append(li); }); };
+const rng = (lo, hi) => lo && hi && lo !== hi ? `${YK.num(lo)} – ${YK.num(hi)}` : YK.num(lo || hi);
+const acondVal = () => document.querySelector('input[name=acond]:checked')?.value || '';
+const condVal = () => document.querySelector('input[name=cond]:checked')?.value || 'used';
+// التقدير حسب الحالة اللي البايع اختارها: جديد = سعر الجديد في السوق
+const est = r => condVal() === 'new' && (r.new_price_min || r.new_price_max) ? [r.new_price_min, r.new_price_max] : [r.price_min, r.price_max];
+const suggest = r => { const [lo, hi] = est(r); return lo && hi ? Math.round((lo + hi) / 2 / 50) * 50 || Math.round((lo + hi) / 2) : (lo || hi || ''); };
+function show(r) {
+  $('res').hidden = false;
+  $('kind').textContent = r.category || 'غير معروف';
+  $('name').textContent = r.name || '';
+  $('desc').textContent = r.description || '';
+  const lo = r.price_min, hi = r.price_max, has = r.sellable && (lo || hi);
+  $('price').textContent = '';
+  if (has) { $('price').append(lo && hi && lo !== hi ? `${YK.num(lo)} – ${YK.num(hi)} ` : `${YK.num(lo || hi)} `); const s = document.createElement('small'); s.textContent = T('جنيه'); $('price').append(s); }
+  else $('price').textContent = r.sellable ? 'مقدرتش أحدد سعر' : 'مش للبيع';
+  const nlo = r.new_price_min, nhi = r.new_price_max;
+  $('basis').textContent = (r.price_basis || '') + (nlo || nhi ? L(` · سعرها جديدة في السوق: ${rng(nlo, nhi)} جنيه`, ` · New price in the market: ${rng(nlo, nhi)} EGP`) : '');
+  $('confbar').style.width = r.confidence + '%'; $('conftext').textContent = L(`درجة التأكد: ${YK.num(r.confidence)}%`, `Confidence: ${YK.num(r.confidence)}%`);
+  list('where', r.where_to_sell); $('sellcard').hidden = !has || !r.where_to_sell.length;
+  $('ad').textContent = r.ad_text || ''; $('adcard').hidden = !has || !r.ad_text;
+  list('tips', r.tips); $('tipcard').hidden = !r.tips.length;
+  $('plant').hidden = !r.plant; if (r.plant) { $('pstate').textContent = r.plant.health; list('ptreat', r.plant.treatment); }
+  const ul = $('src'); ul.textContent = '';
+  r.sources.forEach(s => { const li = document.createElement('li'), a = document.createElement('a'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener nofollow'; a.textContent = s.title; li.append(a); ul.append(li); });
+  $('srccard').hidden = !r.sources.length;
+}
+$('go').onclick = async () => {
+  if (!dataUrl || busy) return;
+  busy = true; render(); setErr('');
+  const m = modeVal();
+  $('go').textContent = m === 'search' ? 'بحلل وبدور على الأسعار... (لحد دقيقة)' : 'بحلل...';
+  try {
+    const d = await YK.call('/api/analyze', { method: 'POST', body: { image: dataUrl, note: $('note').value.trim(), mode: m, condition: acondVal(), lang: window.YK_LANG } });
+    me = d.me; analysisId = d.analysis_id; lastResult = d.result; show(d.result); sellForm(d.result); $('res').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    if (e.data?.me) me = e.data.me;
+    if (e.code === 'no_account') { me = null; showLogin(); }
+    if (e.code === 'need_phone' && me) me.phone = '';
+    if (e.code === 'need_verify' && me) { me.phone_verified = false; if (cfg) cfg.wa_verify = true; render(); }
+    setErr(YK.msg(e.code));
+    if (e.code === 'search_needs_credits') document.querySelector('input[value=quick]').checked = true;
+    $('err').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  busy = false; $('go').textContent = 'حلّل الصورة'; render();
+};
+$('copy').onclick = () => navigator.clipboard.writeText($('ad').textContent).then(() => { $('copy').textContent = 'اتنسخ ✓'; setTimeout(() => $('copy').textContent = 'انسخ الإعلان', 1500); }).catch(() => {});
+$('share').onclick = async () => {
+  const text = L('جرّب "يجيب كام؟" صوّر أي حاجة واعرف تتباع بكام في مصر 💰 ', 'Try "Yegib Kam?" Snap anything and find out what it sells for in Egypt 💰 ') + me.invite_link;
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch {} }
+  location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
+};
+
+// ---- اعرضها للبيع ----
+const fillSelect = (el, items, val) => { items.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; el.append(o); }); if (val) el.value = val; };
+function sellForm(r) {
+  $('sell').hidden = !(r.sellable && cfg); if ($('sell').hidden) return;
+  const ok = r.listable !== false;
+  $('snot').hidden = ok; $('sellform').hidden = !ok; document.querySelector('#sell .tips').hidden = !ok;
+  $('sdone').hidden = true; $('spost').disabled = false;
+  if (!ok) return;
+  $('stitle').value = r.name || '';
+  const pre = acondVal() || (r.looks_new ? 'new' : 'used'); // اللي العميل اختاره قبل التحليل، وإلا تخمين الصورة
+  document.querySelector(`input[name=cond][value=${pre}]`).checked = true;
+  $('sprice').value = suggest(r);
+  $('scat').value = r.market_category || 'other';
+  $('ssize').value = ''; $('sdesc').value = ''; quality();
+  try { $('swa').value = $('swa').value || localStorage.getItem('yk_wa') || ''; $('sgov').value = $('sgov').value || localStorage.getItem('yk_gov') || ''; } catch {}
+}
+const descText = () => [$('ssize').value.trim() && 'المقاسات: ' + $('ssize').value.trim(), $('sdesc').value.trim()].filter(Boolean).join('\n');
+// تنبيه بسيط لو الإعلان ناقص حاجات بتفرق في البيع
+function quality() {
+  const miss = [];
+  if ($('stitle').value.trim().length < 6) miss.push('اسم واضح بالماركة والموديل');
+  if ($('sdesc').value.trim().length < 15) miss.push(condVal() === 'new' ? 'التفاصيل والضمان' : 'الحالة ومدة الاستعمال');
+  const r = lastResult, p = +$('sprice').value;
+  const hi = r ? est(r)[1] : null;
+  if (hi && p > hi * 1.3) miss.push('سعر أقرب للتقدير');
+  $('squal').textContent = miss.length ? L('💡 إعلانك هيتباع أسرع لو ضفت: ', '💡 Your listing will sell faster if you add: ') + miss.map(T).join(L('، ', ', ')) : '👍 إعلانك كامل';
+}
+['stitle', 'sdesc', 'sprice', 'ssize'].forEach(i => $(i).addEventListener('input', quality));
+document.querySelectorAll('input[name=cond]').forEach(x => x.onchange = () => { if (lastResult) $('sprice').value = suggest(lastResult); quality(); });
+$('spost').onclick = () => post(false);
+async function post(payExtra) {
+  setErr('');
+  if (!$('sgov').value) { setErr('اختار المحافظة.'); $('sgov').focus(); return; }
+  if (!$('sagree').checked) { setErr(YK.msg('need_agree')); return; }
+  $('spost').disabled = true; $('spost').textContent = 'بننشر...';
+  try {
+    const image = await shrink(dataUrl, 800, 0.8);
+    const d = await YK.call('/api/listings', { method: 'POST', body: {
+      analysis_id: analysisId, image, title: $('stitle').value.trim(), price: +$('sprice').value, market_cat: $('scat').value, condition: condVal(),
+      governorate: $('sgov').value, whatsapp: $('swa').value.trim(), description: descText(), agree: true, pay_extra: payExtra } });
+    try { localStorage.setItem('yk_wa', $('swa').value.trim()); localStorage.setItem('yk_gov', $('sgov').value); } catch {}
+    const url = d.listing.url, text = L(`للبيع: ${d.listing.title} بـ ${YK.num(d.listing.price)} جنيه 👇 ${url}`, `For sale: ${d.listing.title} for ${YK.num(d.listing.price)} EGP 👇 ${url}`);
+    $('sellform').hidden = true; $('sdone').hidden = false; $('slink').value = url;
+    $('swa2').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+    $('sfb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
+    loadMine(); if (d.paid_extra) refreshMe();
+  } catch (e) {
+    $('spost').disabled = false; $('spost').textContent = 'انشر الإعلان';
+    if (e.code === 'extra_listing_needs_points') {
+      if (confirm(L(`${e.data.reason === 'free_expired' ? 'مدة الإعلانات المجانية (أول 15 يوم من فتح الحساب) خلصت' : 'إنت استخدمت الـ 3 إعلانات المجانية'}. تنشر الإعلان ده بـ ${YK.pts(e.data.price)} ويفضل ${e.data.days || 30} يوم؟`, `${e.data.reason === 'free_expired' ? 'Your free-listing period (first 15 days after opening your account) is over' : 'You have used your 3 free listings'}. Post this one for ${YK.pts(e.data.price)} for ${e.data.days || 30} days?`))) return post(true);
+      return;
+    }
+    setErr(YK.msg(e.code));
+  }
+  $('spost').textContent = 'انشر الإعلان';
+}
+const refreshMe = () => YK.call('/api/me').then(d => { me = d.me; render(); }).catch(() => {});
+async function boost(l, kind, label, pts) {
+  if (me.credits.points < pts) { if (confirm(L(`${label} محتاج ${YK.pts(pts)}، ورصيدك ${YK.pts(me.credits.points)}. تروح تشحن؟`, `${T(label)} needs ${YK.pts(pts)} and your balance is ${YK.pts(me.credits.points)}. Go top up?`))) location.href = 'topup.html'; return; }
+  const note = kind === 'feature' ? L('\n\nإعلانك هيظهر في مربع «المميز» فوق قسمه لمدة 5 أيام. المربع بيعرض 8 إعلانات مميزة في المرة، وبيتبدلوا عشوائي كل ما مشتري يفتح الصفحة، فإعلانك هيظهر لناس كتير بس مش في كل مرة. وإعلانك بيفضل كمان في مكانه العادي في القايمة.\n\nتقدر تجدّد التمييز مرة واحدة بس ورا بعض.', '\n\nYour listing will appear in the «Featured» box above its category for 5 days. The box shows 8 featured listings at a time, rotating randomly every time a buyer opens the page, so many people will see yours, but not every time. It also stays in its normal place in the list.\n\nYou can renew the feature only once in a row.') : '';
+  if (!confirm(L(`${label} الإعلان ده بـ ${YK.pts(pts)}؟${note}`, `${T(label)} this listing for ${YK.pts(pts)}?${note}`))) return;
+  try { const d = await YK.call(`/api/listings/${l.id}/${kind}`, { method: 'POST' }); me = d.me; render(); loadMine(); }
+  catch (e) {
+    if (e.code === 'feature_full' && e.data) {
+      const q = e.data;
+      if (confirm(L(`الأماكن المميزة في القسم ده محجوزة كلها (${q.slots} إعلان).\n\nتحجز دورك؟ هتبقى رقم ${YK.num(q.position)} في الطابور، ومتوقع التمييز يبدأ حوالي ${YK.date(q.eta)}، وأول ما مكان يفضى إعلانك هيتميّز لوحده 5 أيام.\n\nهيتحجز من رصيدك ${YK.pts(q.price)}، وترجعلك كاملة لو لغيت الحجز قبل ما التمييز يبدأ.`, `All featured spots in this category are taken (${q.slots} listings).\n\nBook your turn? You’ll be number ${YK.num(q.position)} in the queue, and the feature is expected to start around ${YK.date(q.eta)}. As soon as a spot frees up, your listing is featured automatically for 5 days.\n\n${YK.pts(q.price)} will be held from your balance and fully refunded if you cancel before the feature starts.`))) {
+        try { const d = await YK.call(`/api/listings/${l.id}/feature`, { method: 'POST', body: { queue: true } }); me = d.me; render(); loadMine(); }
+        catch (e2) { setErr(YK.msg(e2.code)); }
+      }
+      return;
+    }
+    setErr(YK.msg(e.code));
+  }
+}
+$('scopy').onclick = () => navigator.clipboard.writeText($('slink').value).then(() => { $('scopy').textContent = 'اتنسخ ✓'; });
+let mineSeq = 0;
+async function loadMine() {
+  if (!me) return;
+  const my = ++mineSeq;
+  let d; try { d = await YK.call('/api/my-listings'); } catch { return; }
+  if (my !== mineSeq) return;
+  $('minecard').hidden = !d.listings.length; $('mine').textContent = '';
+  d.listings.forEach(l => {
+    const row = document.createElement('div'); row.className = 'mine';
+    const im = new Image(); im.src = l.image; im.alt = '';
+    const info = document.createElement('div');
+    const a = document.createElement('a'); a.href = l.url; a.target = '_blank'; a.textContent = l.title; a.dataset.raw = '';
+    const m = document.createElement('div'); m.className = 'mute';
+    m.textContent = L(`${YK.num(l.price)} جنيه · ${YK.num(l.views)} مشاهدة${l.status === 'hidden' ? ' · ⚠️ متوقف للمراجعة' : ''} · لحد ${YK.date(l.expires_at)}`, `${YK.num(l.price)} EGP · ${YK.num(l.views)} views${l.status === 'hidden' ? ' · ⚠️ paused for review' : ''} · until ${YK.date(l.expires_at)}`);
+    info.append(a);
+    if (l.featured) { const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = T('⭐ مميز لحد') + ' ' + YK.date(l.featured_until); info.append(bd); }
+    info.append(m);
+    const del = document.createElement('button'); del.className = 'btn ghost'; del.textContent = 'اتباع / شيله';
+    del.onclick = async () => { if (!confirm(T('تشيل الإعلان ده؟'))) return; try { await YK.call(`/api/listings/${l.id}/remove`, { method: 'POST' }); loadMine(); } catch (e) { setErr(YK.msg(e.code)); } };
+    row.append(im, info, del);
+    const lp = cfg && cfg.listing_paid;
+    if (l.queue) {
+      const qb = document.createElement('div'); qb.className = 'boost';
+      const tx = document.createElement('span'); tx.className = 'mute'; tx.textContent = L(`⏳ في طابور التمييز · دورك رقم ${YK.num(l.queue.position)} · متوقع يبدأ حوالي ${YK.date(l.queue.eta)}`, `⏳ In the feature queue · you’re number ${YK.num(l.queue.position)} · expected to start around ${YK.date(l.queue.eta)}`);
+      const cb = document.createElement('button'); cb.className = 'btn ghost'; cb.textContent = 'إلغاء الحجز (النقط ترجعلك)';
+      cb.onclick = async () => { if (!confirm(T('تلغي حجز التمييز؟ النقط هترجع لرصيدك كاملة.'))) return; try { const d = await YK.call(`/api/listings/${l.id}/unqueue`, { method: 'POST' }); me = d.me; render(); loadMine(); } catch (e) { setErr(YK.msg(e.code)); } };
+      qb.append(tx, cb); row.append(qb);
+    }
+    if (lp && (lp.kinds || []).length && l.status === 'active') {
+      const bx = document.createElement('div'); bx.className = 'boost';
+      [['feature', L(`⭐ ميّزه ${lp.feature_days} أيام`, `⭐ Feature ${lp.feature_days} days`), lp.prices.feature, 'تمييز'], ['bump', '⬆️ رجّعه فوق', lp.prices.bump, 'رفع'], ['extend', '⏳ مدّه 30 يوم', lp.prices.extend, 'تمديد']].filter(([k]) => (lp.kinds || []).includes(k) && !(k === 'feature' && l.queue)).forEach(([k, t, p, lab]) => {
+        const b = document.createElement('button'); b.className = 'btn'; b.textContent = `${T(t)} · ${YK.pts(p)}`; b.onclick = () => boost(l, k, lab, p); bx.append(b);
+      });
+      row.append(bx);
+    }
+    $('mine').append(row);
+  });
+}
+YK.call('/api/config', { token: '' }).then(c => {
+  cfg = c; loadMine(); if (me) render();
+  fillSelect($('scat'), c.cats.map(x => [x.id, x.name]));
+  fillSelect($('sgov'), c.govs.map(g => [g, g]));
+}).catch(() => {});
+
+$('phonebox').onsubmit = async ev => {
+  ev.preventDefault(); const b = $('savephone'); b.disabled = true; setErr('');
+  try { const d = await YK.call('/api/me/phone', { method: 'POST', body: { phone: $('myphone').value } }); me = d.me; render(); }
+  catch (e) { setErr(YK.msg(e.code)); }
+  b.disabled = false;
+};
+let verifyPoll = null;
+$('verifygo').onclick = async () => {
+  setErr('');
+  try {
+    const d = await YK.call('/api/me/verify', { method: 'POST' });
+    if (d.me) { me = d.me; render(); return; }
+    location.href = d.link; // بيفتح الواتساب برسالة الكود
+    $('verifywait').hidden = false;
+    clearInterval(verifyPoll); let n = 0;
+    verifyPoll = setInterval(async () => {
+      if (++n > 60) { clearInterval(verifyPoll); return; }
+      try { const m = (await YK.call('/api/me')).me; if (m.phone_verified) { clearInterval(verifyPoll); me = m; $('verifywait').hidden = true; render(); } } catch {}
+    }, 3000);
+  } catch (e) { setErr(YK.msg(e.code)); }
+};
+const showLogin = () => YK.signIn($('gbtn'), m => { me = m; setErr(''); render(); loadMine(); }, e => setErr(YK.msg(e.code)));
+YK.ensure().then(m => { me = m; if (!me) showLogin(); render(); loadMine(); }).catch(e => setErr(YK.msg(e.code)));
+})();
+</script>
+</body>
+</html>

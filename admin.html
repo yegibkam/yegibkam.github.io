@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة التحكم - يجيب كام؟</title>
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b2a6b">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/yk.css">
+<style>
+main{padding:20px 16px}
+.storewarn{padding:12px 14px;border-radius:12px;margin-bottom:12px;font-weight:600;line-height:1.7}.storewarn.mid{background:#fff4d6;color:#7a5200}.storewarn.high{background:#ffe1e1;color:#8a1010}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-family:Cairo;font-size:26px}
+.stat span{font-size:13px;color:var(--mute)}
+.t{border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:#fff}
+.t .h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-weight:600}
+.t .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.t .btn{min-height:42px;padding:0 16px}
+.reject{background:#fff;color:var(--hot);border:2px solid var(--hot)}
+.ltr{direction:ltr;unicode-bidi:isolate;font-family:Cairo;font-weight:800}
+.inl{display:flex;gap:8px;flex-wrap:wrap}.inl input{flex:1 1 140px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar"><span class="logo">لوحة التحكم</span><button class="chip" id="logout" style="border:0;cursor:pointer" hidden>خروج</button></div></header>
+<main class="wrap">
+ <div class="err" id="err" hidden></div>
+ <div class="card" id="login">
+  <h3>ادخل كلمة سر لوحة التحكم</h3>
+  <input type="password" id="tok" autocomplete="current-password" aria-label="كلمة السر">
+  <button class="btn blue" id="enter" style="margin-top:10px">دخول</button>
+ </div>
+ <div id="panel" hidden>
+  <div class="storewarn" id="storewarn" hidden></div>
+  <div class="stats" id="stats"></div>
+  <div class="card">
+   <div class="tabs"><button class="btn blue" data-s="pending">بيتراجع</button><button class="btn ghost" data-s="approved">اتقبل</button><button class="btn ghost" data-s="rejected">اترفض</button></div>
+   <p class="mute">قبل ما تقبل: افتح InstaPay أو فودافون كاش واتأكد إن المبلغ وصل فعلًا، وإن كود الحساب مكتوب في الملاحظة.</p>
+   <div id="list"></div>
+  </div>
+  <div class="card">
+   <h3>طابور التمييز</h3>
+   <p class="mute">كل حاجة هنا أوتوماتيك: أول ما مكان مميز يفضى، أول واحد في طابور القسم إعلانه بيتميّز 5 أيام لوحده، ولو حد لغى أو إعلانه اتشال النقط بترجعله لوحدها. الصفحة دي للمتابعة بس.</p>
+   <div id="qused" class="mute"></div>
+   <h4 style="margin:14px 0 6px">مستنيين دورهم</h4><div id="qwait"></div>
+   <h4 style="margin:14px 0 6px">آخر 30 يوم</h4><div id="qrecent"></div>
+  </div>
+  <div class="card">
+   <h3>إعلانات اتبلّغ عنها</h3>
+   <p class="mute">الإعلان بيتوقف لوحده لما 3 أشخاص يبلّغوا عنه. شوفه وقرر: ترجّعه ولا تشيله.</p>
+   <div id="rlist"></div>
+  </div>
+  <div class="card">
+   <h3>ابحث عن عميل أو ضيفله نقط</h3>
+   <div class="inl"><input type="text" id="ucode" placeholder="كود الحساب أو الإيميل" maxlength="120" dir="ltr"><button class="btn blue" id="find">بحث</button></div>
+   <div id="uinfo" class="mute" style="margin-top:10px"></div>
+   <div class="inl" style="margin-top:10px"><input type="text" id="upts" placeholder="عدد النقط" inputmode="numeric"><button class="btn yellow" id="give">ضيف نقط</button></div>
+  </div>
+ </div>
+</main>
+<script src="assets/config.js"></script>
+<script src="assets/yk.js"></script>
+<script>
+(() => {
+const $ = i => document.getElementById(i);
+const K = 'yk_admin';
+let tok = sessionStorage.getItem(K) || '', st = 'pending';
+const setErr = t => { $('err').hidden = !t; $('err').textContent = t || ''; };
+const A = (p, o = {}) => YK.call(p, { ...o, token: tok });
+const PK = { instapay: 'InstaPay', vfcash: 'فودافون كاش' };
+async function stats() {
+  const s = await A('/api/admin/stats'), a = s.analyses_30d || {};
+  const usd = v => v == null ? '—' : '$' + (+v).toFixed(3);
+  const g = s.storage || {}, mb = b => (b / 1e6).toLocaleString('ar-EG', { maximumFractionDigits: 1 });
+  const items = [
+    [s.pending, 'طلبات شحن مستنية'], [s.users, 'كل المستخدمين'], [s.users_24h, 'مستخدمين جداد (24 ساعة)'],
+    [s.analyses_24h, 'تحليلات (24 ساعة)'], [a.c || 0, 'تحليلات (30 يوم)'], [a.paid || 0, 'منهم مدفوع'],
+    [(s.topups_30d?.egp || 0) + ' ج', 'شحن (30 يوم)'], [usd(a.cost), 'تكلفة Claude (30 يوم)'],
+    [usd(a.avg_search), 'متوسط تحليل بالبحث'], [usd(a.avg_quick), 'متوسط تحليل سريع'],
+    [s.listings || 0, 'إعلانات شغالة'], [s.listings_reported || 0, 'إعلانات عليها بلاغ'],
+    [(s.listing_spends_30d?.points || 0) + ' نقطة', 'صرف على مميزات الإعلانات (30 يوم)'],
+    [g.limit_bytes ? `${mb(g.db_bytes ?? g.images_bytes)} / ${mb(g.limit_bytes)}` : '—', `حجم الداتابيز بالميجا (${g.pct ?? 0}%)`],
+    [g.est_capacity != null ? '≈ ' + YK.num(g.est_capacity) : '—', `إعلانات تقدر تشيلها (الصورة ≈ ${Math.round((g.avg_image || 0) / 1000)} كيلو)`],
+    [s.listing_paid?.enabled ? 'شغالة ✅' : `مقفولة (${s.listing_paid?.active || 0}/${s.listing_paid?.from || 300})`, 'مميزات الإعلانات المدفوعة'],
+  ];
+  const w = $('storewarn'), pct = +g.pct || 0;
+  w.hidden = pct < 60; w.className = 'storewarn ' + (pct >= 80 ? 'high' : 'mid');
+  w.textContent = pct >= 80 ? `⚠️ الداتابيز وصلت ${pct}%. لازم ننقل صور الإعلانات لـ R2 دلوقتي، وإلا الإعلانات الجديدة هتقف لما توصل 100%.`
+    : `تنبيه: الداتابيز وصلت ${pct}%. وقت نجهّز نقل صور الإعلانات لـ R2.`;
+  $('stats').innerHTML = '';
+  items.forEach(([v, l]) => { const d = document.createElement('div'); d.className = 'stat'; const b = document.createElement('b'); b.textContent = v; const sp = document.createElement('span'); sp.textContent = l; d.append(b, sp); $('stats').append(d); });
+}
+async function load() {
+  const d = await A('/api/admin/topups?status=' + st);
+  const box = $('list'); box.textContent = '';
+  if (!d.topups.length) { box.textContent = 'مفيش طلبات.'; return; }
+  d.topups.forEach(t => {
+    const el = document.createElement('div'); el.className = 't';
+    const h = document.createElement('div'); h.className = 'h';
+    const a = document.createElement('span'); a.textContent = `${t.amount_egp} جنيه · ${PK[t.method] || t.method}`;
+    const c = document.createElement('span'); c.className = 'ltr'; c.textContent = t.code;
+    h.append(a, c);
+    const info = document.createElement('div'); info.className = 'mute';
+    info.textContent = `رقم العملية: ${t.ref} · ${new Date(t.created_at).toLocaleString('ar-EG')}${t.note ? ' · ' + t.note : ''}`;
+    const ph = document.createElement('div'); ph.className = 'mute';
+    const same = !t.phone || t.phone === t.user_phone;
+    ph.textContent = `رقم الحساب: ${t.user_phone || '—'}${t.phone_verified ? ' ✅ متأكد منه' : ''}${same ? '' : ' · ⚠️ العميل قال حوّل من: ' + t.phone}`;
+    el.append(h, info, ph);
+    if (t.status === 'pending') {
+      const acts = document.createElement('div'); acts.className = 'acts';
+      const ok = document.createElement('button'); ok.className = 'btn yellow'; ok.textContent = `تأكيد وإضافة ${t.points} نقطة`;
+      const no = document.createElement('button'); no.className = 'btn reject'; no.textContent = 'رفض';
+      const vl = document.createElement('label'); vl.className = 'mute'; vl.style.cssText = 'display:flex;gap:6px;align-items:center;flex-basis:100%';
+      const vc = document.createElement('input'); vc.type = 'checkbox'; vc.checked = same && !t.phone_verified; t._verify = vc;
+      vl.append(vc, document.createTextNode('التحويل جه فعلاً من رقم الحساب (علّم الرقم إنه متأكد منه)'));
+      ok.onclick = () => decide(t, 'approve', ok); no.onclick = () => decide(t, 'reject', no);
+      acts.append(ok, no); if (!t.phone_verified) acts.append(vl); el.append(acts);
+    }
+    box.append(el);
+  });
+}
+async function loadQueue() {
+  let d; try { d = await A('/api/admin/queue'); } catch (e) { $('qwait').textContent = 'مش متاح.'; return; }
+  $('qused').textContent = d.used.length ? 'الأماكن المميزة المستخدمة: ' + d.used.map(x => `${x.cat_name} ${x.featured}/${d.slots_per_cat}`).join(' · ') : `مفيش إعلانات مميزة دلوقتي (${d.slots_per_cat} مكان لكل قسم).`;
+  const row = (txt, sub) => { const el = document.createElement('div'); el.className = 't'; const h = document.createElement('div'); h.className = 'h'; h.textContent = txt; const m = document.createElement('div'); m.className = 'mute'; m.textContent = sub; el.append(h, m); return el; };
+  const w = $('qwait'); w.textContent = '';
+  if (!d.waiting.length) w.textContent = 'مفيش حد مستني.';
+  d.waiting.forEach(q => w.append(row(`${q.cat_name} · دور ${YK.num(q.position)} · ${q.title || q.listing_id}`, `الكود ${q.code} · حجز ${YK.date(q.created_at)} · ${q.points} نقط محجوزة · متوقع يبدأ ${YK.date(q.eta)}`)));
+  const ST = { started: '✅ اتميّز', cancelled: '↩️ لغى ورجعتله النقط', refunded: '↩️ الإعلان اتشال ورجعتله النقط' };
+  const r = $('qrecent'); r.textContent = '';
+  if (!d.recent.length) r.textContent = 'مفيش.';
+  d.recent.forEach(q => r.append(row(`${ST[q.status] || q.status} · ${q.cat_name} · ${q.title || q.listing_id}`, `الكود ${q.code} · ${q.points} نقط · ${YK.date(q.decided_at)}`)));
+}
+async function loadReported() {
+  const d = await A('/api/admin/listings'), box = $('rlist'); box.textContent = '';
+  if (!d.listings.length) { box.textContent = 'مفيش بلاغات.'; return; }
+  d.listings.forEach(l => {
+    const el = document.createElement('div'); el.className = 't';
+    const h = document.createElement('div'); h.className = 'h';
+    const a = document.createElement('a'); a.href = l.url; a.target = '_blank'; a.textContent = `${l.title} · ${l.price} ج`;
+    const c = document.createElement('span'); c.className = 'ltr'; c.textContent = l.code;
+    h.append(a, c);
+    const info = document.createElement('div'); info.className = 'mute';
+    info.textContent = `${l.reports} بلاغ${l.status === 'hidden' ? ' · متوقف' : ''} · ${l.reasons || ''} · واتساب ${l.whatsapp}`;
+    const acts = document.createElement('div'); acts.className = 'acts';
+    const keep = document.createElement('button'); keep.className = 'btn ghost'; keep.textContent = 'سليم، رجّعه';
+    const rm = document.createElement('button'); rm.className = 'btn reject'; rm.textContent = 'شيله';
+    keep.onclick = () => A('/api/admin/listings/' + l.id, { method: 'POST', body: { action: 'restore' } }).then(loadReported);
+    rm.onclick = () => confirm('تشيل الإعلان ده نهائي؟') && A('/api/admin/listings/' + l.id, { method: 'POST', body: { action: 'remove' } }).then(loadReported);
+    acts.append(keep, rm); el.append(h, info, acts); box.append(el);
+  });
+}
+async function decide(t, action, btn) {
+  let note = '';
+  if (action === 'approve' && !confirm(`اتأكدت إن ${t.amount_egp} جنيه وصلوا من الكود ${t.code}؟`)) return;
+  if (action === 'reject') { note = prompt('سبب الرفض (هيظهر للعميل):', 'التحويل ما وصلش') ?? null; if (note === null) return; }
+  btn.disabled = true;
+  try { await A('/api/admin/topups/' + t.id, { method: 'POST', body: { action, note, verify_phone: action === 'approve' && !!(t._verify && t._verify.checked) } }); await Promise.all([load(), stats()]); }
+  catch (e) { setErr(YK.msg(e.code) + ' (' + e.code + ')'); btn.disabled = false; }
+}
+async function start() {
+  try { await stats(); await load(); await loadReported(); await loadQueue(); $('login').hidden = true; $('panel').hidden = false; $('logout').hidden = false; setErr(''); }
+  catch (e) { if (e.code === 'forbidden') { sessionStorage.removeItem(K); tok = ''; setErr('كلمة السر غلط.'); } else setErr(YK.msg(e.code)); }
+}
+$('enter').onclick = () => { tok = $('tok').value.trim(); sessionStorage.setItem(K, tok); start(); };
+$('tok').onkeydown = e => e.key === 'Enter' && $('enter').click();
+$('logout').onclick = () => { sessionStorage.removeItem(K); location.reload(); };
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+  st = b.dataset.s; document.querySelectorAll('[data-s]').forEach(x => x.className = 'btn ' + (x === b ? 'blue' : 'ghost')); load().catch(e => setErr(YK.msg(e.code)));
+});
+const showUser = d => { const m = d.me; $('uinfo').textContent = `الكود ${m.code}${d.email ? ' · ' + d.email : ''} · رصيد ${m.credits.points} نقطة${m.credits.expires_at ? ' لحد ' + YK.date(m.credits.expires_at) : ''} · مجاني فاضل ${m.free.left} من ${m.free.total} · دعوات ${m.free.invites}${d.phone ? ' · ' + d.phone + (d.me.phone_verified ? ' ✅' : ' (لسه مش متأكد منه)') : ' · من غير رقم'}`; };
+$('find').onclick = async () => { try { showUser(await A('/api/admin/user?code=' + encodeURIComponent($('ucode').value.trim()))); } catch (e) { $('uinfo').textContent = e.code === 'not_found' ? 'مفيش حساب بالكود ده.' : YK.msg(e.code); } };
+$('give').onclick = async () => {
+  let code = $('ucode').value.trim(); const points = +$('upts').value;
+  if (code.includes('@')) { try { code = (await A('/api/admin/user?code=' + encodeURIComponent(code))).me.code; } catch { $('uinfo').textContent = 'مفيش حساب بالإيميل ده.'; return; } }
+  if (!code || !points) return;
+  if (!confirm(`تضيف ${points} نقطة للكود ${code}؟`)) return;
+  try { showUser(await A('/api/admin/credit', { method: 'POST', body: { code, points } })); $('upts').value = ''; }
+  catch (e) { $('uinfo').textContent = e.code === 'not_found' ? 'مفيش حساب بالكود ده.' : YK.msg(e.code); }
+};
+if (tok) start();
+})();
+</script>
+</body>
+</html>
