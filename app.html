@@ -94,6 +94,7 @@ main{padding:22px 16px 10px}
 .bal{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 </style>
 <script src="assets/i18n.js"></script>
+<script src="assets/px.js"></script>
 </head>
 <body>
 <header class="top">
@@ -524,6 +525,7 @@ $('verifygo').onclick = async () => {
 function showWelcome() {
   $('welcome').textContent = L(`🎉 رقمك اتفعّل! معاك ${YK.num(me.free.left)} تحليلات مجانية، صوّر أي حاجة وجرّب.`, `🎉 Your number is verified! You have ${YK.num(me.free.left)} free analyses — snap anything to try.`);
   $('welcome').hidden = false; setTimeout(() => { $('welcome').hidden = true; }, 12000);
+  window.ykTrack && ykTrack('CompleteRegistration');
 }
 // لما العميل يرجع من الواتساب للصفحة، نحدّث حالته على طول
 document.addEventListener('visibilitychange', async () => {
