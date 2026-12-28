@@ -108,7 +108,7 @@ header:has(>.yk-lang.in-corner){padding-top:max(52px,1em)!important}`;
     'السعر من (جنيه)': 'Min price (EGP)', 'السعر من': 'Min price', 'لحد (جنيه)': 'Max (EGP)', 'السعر لحد': 'Max price', 'الترتيب': 'Sort',
     '⭐ مميز': '⭐ Featured', '⭐ إعلان مميز': '⭐ Featured listing', 'تقدير:': 'Estimate:', 'الكل': 'All', 'مفيش إعلانات بالمواصفات دي لسه': 'No listings match these filters yet',
     // ---- الشحن ----
-    'اشحن رصيد - يجيب كام؟': 'Top up - Yegib Kam?', 'ادفع بـ InstaPay أو فودافون كاش، والرصيد ينزل أول ما نتأكد من التحويل.': 'Pay with InstaPay or Vodafone Cash; credit is added once we confirm the transfer.',
+    'اشحن رصيد - يجيب كام؟': 'Top up - Yegib Kam?', 'ادفع بـ InstaPay أو فودافون كاش، والرصيد ينزل أول ما نتأكد من التحويل.': 'Pay with InstaPay or Vodafone Cash; credit is added once we confirm the transfer.', 'ادفع بـ InstaPay، والرصيد ينزل أول ما نتأكد من التحويل.': 'Pay with InstaPay; credit is added once we confirm the transfer.',
     'سجّل دخول الأول': 'Sign in first', 'ادخل بحساب جوجل عشان الرصيد يتحفظ على حسابك.': 'Sign in with Google so the credit is saved to your account.',
     'كود حسابك': 'Your account code', 'هتكتب الكود ده في ملاحظة التحويل عشان نعرف التحويل ده بتاع مين.': 'Write this code in the transfer note so we know whose transfer it is.',
     'داخل بـ': 'Signed in as', '١. اختار الباقة': '1. Choose a pack',
