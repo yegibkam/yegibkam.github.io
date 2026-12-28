@@ -78,6 +78,10 @@ main{padding:22px 16px 10px}
 .tips summary{cursor:pointer;font-weight:600;padding:8px 0;list-style-position:inside}
 .tips ul{margin:0 0 8px;padding-inline-start:20px;font-size:15px}.tips li{margin:5px 0}
 .phint{margin-top:8px;color:#c9d0f2;font-size:14px}
+.acct{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;margin:0 0 14px;padding:10px 14px;background:#ffffff14;border-radius:14px;font-size:15px;color:#e8ebff}
+.acct b{color:#fff}.acct .ok{color:#7ee2a8;font-weight:700}.acct .no{color:#ffd23f;font-weight:700}
+.acct button{background:none;border:0;color:#c9d0f2;text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:0}
+.welcome{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#1f9d5a;color:#fff;font-weight:700;text-align:center}
 .bal{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 </style>
 <script src="assets/i18n.js"></script>
@@ -87,6 +91,8 @@ main{padding:22px 16px 10px}
  <div class="wrap bar"><a class="logo" href="./">يجيب كام؟</a><span style="display:flex;gap:6px"><a class="chip" href="market.html">🛍️ المعروض</a><a class="chip" id="chip" href="topup.html">...</a></span></div>
  <div class="wrap hero">
   <p>صوّر أي حاجة، وأنا أقولك هي إيه، وتتباع بكام في مصر، وفين تبيعها.</p>
+  <div class="acct" id="acct" hidden></div>
+  <div class="welcome" id="welcome" hidden></div>
   <div class="loginbox" id="loginbox" hidden>
    <b>ادخل بحساب جوجل وخد 3 تحليلات مجانية 🎁</b>
    <span>من غير كلمة سر ولا تسجيل، ورصيدك بيفضل محفوظ لو غيّرت موبايلك.</span>
@@ -235,6 +241,13 @@ function render() {
   $('chip').innerHTML = YK.chip(me);
   $('chip').href = me ? 'topup.html' : '#loginbox';
   $('loginbox').hidden = !!me;
+  $('acct').hidden = !me;
+  if (me) {
+    const esc = v => String(v || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const ph = me.phone ? `📱 <b dir="ltr">${esc(me.phone)}</b> ` + (me.phone_verified ? `<span class="ok">✅ ${L('متفعّل', 'verified')}</span>` : (cfg && cfg.wa_verify ? `<span class="no">${L('مش متفعّل', 'not verified')}</span>` : '')) : '';
+    $('acct').innerHTML = `<span>👤 ${L('حسابك:', 'Your account:')} <b dir="ltr">${esc(me.email)}</b></span>` + (ph ? `<span>${ph}</span>` : '') + `<button type="button" id="logout">${L('خروج', 'Sign out')}</button>`;
+    $('logout').onclick = async () => { if (!confirm(L('تخرج من حسابك؟', 'Sign out of your account?'))) return; await YK.logout(); location.reload(); };
+  }
   $('phonebox').hidden = !me || !!me.phone;
   $('verifybox').hidden = !me || !me.phone || !!me.phone_verified || !(cfg && cfg.wa_verify) || !(me.free && me.free.left > 0);
   $('balcard').hidden = $('invite').hidden = !me;
@@ -476,10 +489,19 @@ $('verifygo').onclick = async () => {
     clearInterval(verifyPoll); let n = 0;
     verifyPoll = setInterval(async () => {
       if (++n > 60) { clearInterval(verifyPoll); return; }
-      try { const m = (await YK.call('/api/me')).me; if (m.phone_verified) { clearInterval(verifyPoll); me = m; $('verifywait').hidden = true; render(); } } catch {}
+      try { const m = (await YK.call('/api/me')).me; if (m.phone_verified) { clearInterval(verifyPoll); me = m; $('verifywait').hidden = true; render(); showWelcome(); } } catch {}
     }, 3000);
   } catch (e) { setErr(YK.msg(e.code)); }
 };
+function showWelcome() {
+  $('welcome').textContent = L(`🎉 رقمك اتفعّل! معاك ${YK.num(me.free.left)} تحليلات مجانية، صوّر أي حاجة وجرّب.`, `🎉 Your number is verified! You have ${YK.num(me.free.left)} free analyses — snap anything to try.`);
+  $('welcome').hidden = false; setTimeout(() => { $('welcome').hidden = true; }, 12000);
+}
+// لما العميل يرجع من الواتساب للصفحة، نحدّث حالته على طول
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !me || !me.phone || me.phone_verified) return;
+  try { const m = (await YK.call('/api/me')).me; if (m.phone_verified) { clearInterval(verifyPoll); me = m; $('verifywait').hidden = true; render(); showWelcome(); } } catch {}
+});
 const showLogin = () => YK.signIn($('gbtn'), m => { me = m; setErr(''); render(); loadMine(); }, e => setErr(YK.msg(e.code)));
 YK.ensure().then(m => { me = m; if (!me) showLogin(); render(); loadMine(); }).catch(e => setErr(YK.msg(e.code)));
 })();
