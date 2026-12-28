@@ -106,7 +106,7 @@
       el.append(p, a); return;
     }
     try { await loadGIS(); } catch { el.textContent = 'مقدرتش أحمّل زرار جوجل، اتأكد من النت واعمل تحديث للصفحة.'; return; }
-    google.accounts.id.initialize({ client_id: window.YK_GOOGLE_CLIENT_ID, callback: r => done(r.credential), ux_mode: 'popup', context: 'signin', auto_select: true });
+    google.accounts.id.initialize({ client_id: window.YK_GOOGLE_CLIENT_ID, callback: r => done(r.credential), ux_mode: 'popup', context: 'signin', auto_select: false });
     google.accounts.id.renderButton(el, { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'continue_with', locale: EN ? 'en' : 'ar', width: Math.max(220, Math.min(360, el.clientWidth || 300)) });
   }
   const EN = window.YK_LANG === 'en', LOC = EN ? 'en-US' : 'ar-EG';
