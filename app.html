@@ -477,6 +477,17 @@ async function loadMine() {
     const del = document.createElement('button'); del.className = 'btn ghost'; del.textContent = 'اتباع / شيله';
     del.onclick = async () => { if (!confirm(T('تشيل الإعلان ده؟'))) return; try { await YK.call(`/api/listings/${l.id}/remove`, { method: 'POST' }); loadMine(); } catch (e) { setErr(YK.msg(e.code)); } };
     row.append(im, info, del);
+    if (l.status === 'active') {
+      const lk = document.createElement('div'); lk.className = 'boost';
+      const cp = document.createElement('button'); cp.className = 'btn'; cp.style.cssText = 'background:#1b2a6b;color:#fff;flex:1 1 100%';
+      const cpTxt = L('🔗 انسخ لينك الإعلان عشان تنشره', '🔗 Copy the listing link to share it'); cp.textContent = cpTxt;
+      cp.onclick = async () => {
+        try { await navigator.clipboard.writeText(l.url); } catch { prompt(L('انسخ اللينك ده:', 'Copy this link:'), l.url); return; }
+        cp.textContent = L('اتنسخ ✓ الزقه في فيسبوك أو واتساب', 'Copied ✓ paste it on Facebook or WhatsApp');
+        setTimeout(() => { cp.textContent = cpTxt; }, 4000);
+      };
+      lk.append(cp); row.append(lk);
+    }
     const lp = cfg && cfg.listing_paid;
     if (l.queue) {
       const qb = document.createElement('div'); qb.className = 'boost';
