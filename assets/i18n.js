@@ -55,7 +55,7 @@ header:has(>.yk-lang.in-corner){padding-top:max(52px,1em)!important}`;
     '🔍 بحث في الأسعار': '🔍 Price search', 'أدق، بيدور على أسعار النهارده · نقطتين (5 جنيه)': 'More accurate, checks today’s prices · 2 points (5 EGP)',
     '⚡ تقدير سريع': '⚡ Quick estimate', 'أسرع وأرخص · نقطة واحدة (2.5 جنيه)': 'Faster and cheaper · 1 point (2.5 EGP)',
     'الحاجة دي حالتها إيه؟': 'What condition is it in?', 'مش متأكد': 'Not sure', 'مستعملة': 'Used', 'جديدة (متبرشمة أو في علبتها)': 'New (sealed or in its box)',
-    'حلّل الصورة': 'Analyze photo', 'من المعرض': 'From gallery', 'حالة النبات': 'Plant health',
+    'حلّل الصورة': 'Analyze photo', '💰 اعرف سعرها': '💰 Price it', '🌱 شخّص نباتك': '🌱 Diagnose a plant', '🌱 نباتك عيان؟ شخّصه': '🌱 Sick plant? Diagnose it', 'من المعرض': 'From gallery', 'حالة النبات': 'Plant health',
     'ده اقتراح مبدئي من صورة، وممكن يغلط. راجع مهندس زراعي قبل ما ترش أي مبيد، والتزم بالجرعة المكتوبة على العبوة.': 'This is an initial suggestion from a photo and may be wrong. Check with an agricultural engineer before spraying any pesticide, and follow the dose on the label.',
     'فين تبيعها': 'Where to sell', 'إعلان جاهز': 'Ready-made ad', 'انسخ الإعلان': 'Copy ad', 'نصايح تزوّد السعر': 'Tips to raise the price', 'مصادر الأسعار': 'Price sources',
     'الأسعار تقديرية من الذكاء الاصطناعي، والسعر الحقيقي بيتحدد بالحالة والتفاوض.': 'Prices are AI estimates; the real price depends on condition and negotiation.',
