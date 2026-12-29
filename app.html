@@ -118,6 +118,7 @@ main{padding:22px 16px 10px}
    <b>فعّل رقمك بالواتساب عشان تاخد تحليلاتك المجانية ✅</b>
    <span>دوس على الزرار، هيفتحلك الواتساب برسالة جاهزة، ابعتها بس من غير ما تغيّر فيها حاجة. التفعيل بيتم في ثواني.</span>
    <button class="btn yellow" id="verifygo" type="button">💬 فعّل بالواتساب</button>
+   <span id="verifytaken" hidden style="color:#ffd23f;font-weight:700;margin-top:10px"></span>
    <span id="verifywait" class="mute" hidden>مستنيين رسالتك... أول ما توصل الصفحة هتتحدّث لوحدها.</span>
   </div>
   <div class="shot" id="shot">
@@ -261,6 +262,9 @@ function render() {
   }
   $('phonebox').hidden = !me || !!me.phone;
   $('verifybox').hidden = !me || !me.phone || !!me.phone_verified || !(cfg && cfg.wa_verify) || !(me.free && me.free.left > 0);
+  const vt = me && !me.phone_verified && me.verify_taken;
+  $('verifytaken').hidden = !vt;
+  if (vt) { $('verifytaken').textContent = L(`⚠️ الواتساب اللي بعتّ منه الرسالة (رقم آخره ${vt}) متفعّل على حساب تاني، فالحساب ده ما اتفعّلش. ابعت الرسالة من واتساب الرقم اللي كتبته فوق، أو اخرج وادخل بحسابك القديم.`, `⚠️ The WhatsApp you sent from (number ending ${vt}) is already verified on another account, so this one wasn't verified. Send the message from the WhatsApp of the number you entered, or sign out and use your old account.`); $('verifywait').hidden = true; }
   $('balcard').hidden = $('invite').hidden = !me;
   if (!me) { $('costline').textContent = ''; $('go').disabled = true; return; }
   $('costline').textContent = costText();
@@ -520,7 +524,7 @@ $('phonebox').onsubmit = async ev => {
 };
 let verifyPoll = null;
 $('verifygo').onclick = async () => {
-  setErr('');
+  setErr(''); $('verifytaken').hidden = true;
   try {
     const d = await YK.call('/api/me/verify', { method: 'POST' });
     if (d.me) { me = d.me; render(); return; }
@@ -529,7 +533,7 @@ $('verifygo').onclick = async () => {
     clearInterval(verifyPoll); let n = 0;
     verifyPoll = setInterval(async () => {
       if (++n > 60) { clearInterval(verifyPoll); return; }
-      try { const m = (await YK.call('/api/me')).me; if (m.phone_verified) { clearInterval(verifyPoll); me = m; $('verifywait').hidden = true; render(); showWelcome(); } } catch {}
+      try { const m = (await YK.call('/api/me')).me; if (m.phone_verified) { clearInterval(verifyPoll); me = m; $('verifywait').hidden = true; render(); showWelcome(); } else if (m.verify_taken) { clearInterval(verifyPoll); me = m; render(); } } catch {}
     }, 3000);
   } catch (e) { setErr(YK.msg(e.code)); }
 };
@@ -541,7 +545,7 @@ function showWelcome() {
 // لما العميل يرجع من الواتساب للصفحة، نحدّث حالته على طول
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden || !me || !me.phone || me.phone_verified) return;
-  try { const m = (await YK.call('/api/me')).me; if (m.phone_verified) { clearInterval(verifyPoll); me = m; $('verifywait').hidden = true; render(); showWelcome(); } } catch {}
+  try { const m = (await YK.call('/api/me')).me; if (m.phone_verified) { clearInterval(verifyPoll); me = m; $('verifywait').hidden = true; render(); showWelcome(); } else if (m.verify_taken) { clearInterval(verifyPoll); me = m; render(); } } catch {}
 });
 const showLogin = () => YK.signIn($('gbtn'), m => { me = m; setErr(''); render(); loadMine(); }, e => setErr(YK.msg(e.code)));
 YK.ensure().then(m => { me = m; if (!me) showLogin(); render(); loadMine(); }).catch(e => setErr(YK.msg(e.code)));
