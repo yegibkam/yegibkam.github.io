@@ -8,6 +8,16 @@
   // نحفظ كود الدعوة من اللينك لحد ما الشخص يسجّل دخول
   const r0 = new URLSearchParams(location.search).get('r');
   if (r0 && /^[A-Za-z0-9]{6}$/.test(r0) && !ls.get(KEY)) ls.set(REF, r0.toUpperCase());
+  // رجوع من صفحة جوجل (دخول الموبايل): السيرفر بيبعت التوكن في الـ # ومنمسحه من اللينك على طول
+  let loginErr = '';
+  {
+    const h = location.hash;
+    const t = /[#&]yk_login=([a-f0-9]{64})/.exec(h), er = /[#&]yk_login_err=([a-z_]+)/.exec(h);
+    if (t) { ls.set(KEY, t[1]); ls.set(REF, ''); }
+    if (er) loginErr = er[1];
+    if (t || er) try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+  }
+  const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
   const MSG = {
     no_account: 'سجّل دخول بحساب جوجل الأول.',
@@ -106,6 +116,14 @@
       el.append(p, a); return;
     }
     try { await loadGIS(); } catch { el.textContent = 'مقدرتش أحمّل زرار جوجل، اتأكد من النت واعمل تحديث للصفحة.'; return; }
+    if (loginErr) { const c = loginErr; loginErr = ''; onErr && onErr(Object.assign(new Error(c), { code: c })); }
+    if (mobile) {
+      // على الموبايل: نفس الصفحة تروح لجوجل وترجع، عشان الموبايل ما يقفلش صفحتنا وهي في الخلفية
+      const sec = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = 'yk_ret=' + encodeURIComponent(location.pathname) + '; Path=/; Max-Age=900; SameSite=Lax' + sec;
+      document.cookie = 'yk_ref=' + encodeURIComponent(ls.get(REF)) + '; Path=/; Max-Age=900; SameSite=Lax' + sec;
+      google.accounts.id.initialize({ client_id: window.YK_GOOGLE_CLIENT_ID, ux_mode: 'redirect', login_uri: location.origin + '/api/auth/google-redirect', context: 'signin', auto_select: false });
+    } else
     google.accounts.id.initialize({ client_id: window.YK_GOOGLE_CLIENT_ID, callback: r => done(r.credential), ux_mode: 'popup', context: 'signin', auto_select: false });
     google.accounts.id.renderButton(el, { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'continue_with', locale: EN ? 'en' : 'ar', width: Math.max(220, Math.min(360, el.clientWidth || 300)) });
   }
