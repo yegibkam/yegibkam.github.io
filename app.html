@@ -20,6 +20,12 @@
 .over{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;font-size:0;border:0}
 .shot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3}
 .snap{position:absolute;bottom:16px;inset-inline:16px;z-index:4}
+.purpose{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.purpose label{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;background:#ffffff14;border:2px solid transparent;border-radius:16px;padding:12px 8px;cursor:pointer;color:#fff;font-family:Cairo;font-weight:800;font-size:17px;text-align:center}
+.purpose input{position:absolute;opacity:0;pointer-events:none}
+.purpose label:has(input:checked){background:#ffd23f;color:#0b1a6e;border-color:#ffd23f}
+.purpose label.pl:has(input:checked){background:#2fbf71;color:#fff;border-color:#2fbf71}
+body.plantmode .acond{display:none!important}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .mode{position:relative;background:#ffffff14;border:2px solid transparent;border-radius:14px;padding:10px 12px;cursor:pointer;color:#fff}
 .mode input{position:absolute;opacity:0}
@@ -121,6 +127,10 @@ main{padding:22px 16px 10px}
    <span id="verifytaken" hidden style="color:#ffd23f;font-weight:700;margin-top:10px"></span>
    <span id="verifywait" class="mute" hidden>مستنيين رسالتك... أول ما توصل الصفحة هتتحدّث لوحدها.</span>
   </div>
+  <div class="purpose" role="radiogroup" aria-label="عايز تعرف إيه؟">
+   <label><input type="radio" name="purpose" value="price" checked>💰 اعرف سعرها</label>
+   <label class="pl"><input type="radio" name="purpose" value="plant">🌱 شخّص نباتك</label>
+  </div>
   <div class="shot" id="shot">
    <div class="scan" id="scan" hidden><div class="scanline"></div><div class="spin"></div><b id="scanstep">بحلل الصورة...</b><div class="pbar"><i id="scanbar"></i></div><small id="scanhint">خليك في الصفحة، النتيجة جاية</small></div>
    <div class="hint" id="hint">
@@ -131,7 +141,7 @@ main{padding:22px 16px 10px}
    <button class="over" id="tap" aria-label="افتح الكاميرا"></button>
    <button class="btn yellow snap" id="snap" hidden>التقط الصورة</button>
   </div>
-  <div class="phint">💡 للتقدير الأدق: صوّر في نور النهار، على خلفية سادة، والحاجة كلها باينة.</div>
+  <div class="phint" id="phint">💡 للتقدير الأدق: صوّر في نور النهار، على خلفية سادة، والحاجة كلها باينة.</div>
   <div class="modes" role="radiogroup" aria-label="نوع التحليل">
    <label class="mode"><input type="radio" name="mode" value="search" checked><b>🔍 بحث في الأسعار</b><span>أدق، بيدور على أسعار النهارده · نقطتين (5 جنيه)</span></label>
    <label class="mode"><input type="radio" name="mode" value="quick"><b>⚡ تقدير سريع</b><span>أسرع وأرخص · نقطة واحدة (2.5 جنيه)</span></label>
@@ -318,6 +328,20 @@ $('snap').onclick = () => {
 const list = (id, a) => { const ul = $(id); ul.textContent = ''; (a || []).forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.append(li); }); };
 const rng = (lo, hi) => lo && hi && lo !== hi ? `${YK.num(lo)} – ${YK.num(hi)}` : YK.num(lo || hi);
 const acondVal = () => document.querySelector('input[name=acond]:checked')?.value || '';
+const plantMode = () => document.querySelector('input[name=purpose]:checked')?.value === 'plant';
+const goText = () => plantMode() ? L('🌱 شخّص النبات', '🌱 Diagnose plant') : L('حلّل الصورة', 'Analyze photo');
+function setPurpose() {
+  const p = plantMode();
+  document.body.classList.toggle('plantmode', p);
+  $('phint').textContent = p ? L('💡 للتشخيص الأدق: صوّر الورق أو الجزء العيان من قريب في نور النهار، ولو تقدر صورة للنبات كله.', '💡 For a better diagnosis: photo the sick leaves or part up close in daylight, and the whole plant if you can.')
+    : L('💡 للتقدير الأدق: صوّر في نور النهار، على خلفية سادة، والحاجة كلها باينة.', '💡 For a better estimate: shoot in daylight, on a plain background, with the whole item visible.');
+  $('note').placeholder = p ? L('إيه اللي لاحظته؟ (اختياري): اصفرار، بقع، ذبول، بقاله قد إيه، بتسقيه كل قد إيه...', 'What did you notice? (optional): yellowing, spots, wilting, since when, how often you water...')
+    : L('تفاصيل تساعد (اختياري): استعمال سنة، فيه خدش، اللون...', 'Helpful details (optional): used a year, scratched, color...');
+  if (!busy) $('go').textContent = goText();
+}
+document.querySelectorAll('input[name=purpose]').forEach(i => i.onchange = setPurpose);
+if (new URLSearchParams(location.search).get('plant') === '1') { document.querySelector('input[name=purpose][value=plant]').checked = true; }
+setPurpose();
 const condVal = () => document.querySelector('input[name=cond]:checked')?.value || 'used';
 // التقدير حسب الحالة اللي البايع اختارها: جديد = سعر الجديد في السوق
 const est = r => condVal() === 'new' && (r.new_price_min || r.new_price_max) ? [r.new_price_min, r.new_price_max] : [r.price_min, r.price_max];
@@ -349,8 +373,9 @@ $('go').onclick = async () => {
   $('go').textContent = m === 'search' ? 'بحلل وبدور على الأسعار... (لحد دقيقة)' : 'بحلل...';
   scanStart(m);
   try {
-    const d = await YK.call('/api/analyze', { method: 'POST', body: { image: dataUrl, note: $('note').value.trim(), mode: m, condition: acondVal(), lang: window.YK_LANG } });
-    me = d.me; analysisId = d.analysis_id; lastResult = d.result; show(d.result); sellForm(d.result); $('res').scrollIntoView({ behavior: 'smooth' });
+    const d = await YK.call('/api/analyze', { method: 'POST', body: { image: dataUrl, note: $('note').value.trim(), mode: m, condition: plantMode() ? '' : acondVal(), purpose: plantMode() ? 'plant' : 'price', lang: window.YK_LANG } });
+    me = d.me; analysisId = d.analysis_id; lastResult = d.result; show(d.result); sellForm(d.result);
+    (plantMode() && d.result.plant ? $('plant') : $('res')).scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) {
     if (e.data?.me) me = e.data.me;
     if (e.code === 'no_account') { me = null; showLogin(); }
@@ -361,7 +386,7 @@ $('go').onclick = async () => {
     $('err').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   scanStop();
-  busy = false; $('go').textContent = 'حلّل الصورة'; render();
+  busy = false; $('go').textContent = goText(); render();
 };
 let scanT = null;
 function scanStart(m) {
