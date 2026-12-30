@@ -91,7 +91,7 @@ function card(l) {
   const p = document.createElement('div'); p.className = 'p'; p.textContent = YK.num(l.price) + ' ' + T('ج');
   b.append(t, p);
   if (l.est_min || l.est_max) { const e = document.createElement('span'); e.className = 'e'; e.textContent = T('تقدير:') + ' ' + (l.est_min && l.est_max && l.est_min !== l.est_max ? `${YK.num(l.est_min)}–${YK.num(l.est_max)}` : YK.num(l.est_min || l.est_max)); b.append(e); }
-  const m = document.createElement('div'); m.className = 'm'; m.textContent = `📍 ${T(l.governorate)}`; b.append(m);
+  const m = document.createElement('div'); m.className = 'm'; m.textContent = `📍 ${T(l.governorate)}` + (l.views ? ` · 👁 ${YK.num(l.views)}` : ''); b.append(m);
   a.append(im, b); return a;
 }
 async function load(reset) {
