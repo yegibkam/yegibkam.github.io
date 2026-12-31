@@ -200,6 +200,7 @@ main{padding:22px 16px 10px}
      <div><label class="f" for="sgov">المحافظة</label><select id="sgov"><option value="">اختار</option></select></div>
      <div><label class="f" for="swa">رقم واتساب</label><input type="tel" id="swa" dir="ltr" placeholder="01012345678" maxlength="14" autocomplete="tel"></div>
     </div>
+    <label class="f" for="sarea">المدينة أو المنطقة (اختياري)</label><input type="text" id="sarea" maxlength="40" placeholder="مثلاً: مدينة 6 أكتوبر · مدينة نصر · سموحة">
     <label class="f" for="ssize">المقاسات (لو ليها مقاس)</label><input type="text" id="ssize" maxlength="80" placeholder="مثلاً: 180×90×75 سم · مقاس 42 · 256 جيجا">
     <label class="f" for="sdesc">الحالة والتفاصيل</label><textarea id="sdesc" maxlength="400" rows="3" placeholder="مثلاً: مستعمل سنة، فيه خدش صغير، معاه العلبة والشاحن · أو: جديد بالضمان"></textarea>
     <div class="mute" id="squal" aria-live="polite"></div>
@@ -426,7 +427,7 @@ function sellForm(r) {
   $('sprice').value = suggest(r);
   $('scat').value = r.market_category || 'other';
   $('ssize').value = ''; $('sdesc').value = ''; quality();
-  try { $('swa').value = $('swa').value || localStorage.getItem('yk_wa') || ''; $('sgov').value = $('sgov').value || localStorage.getItem('yk_gov') || ''; } catch {}
+  try { $('swa').value = $('swa').value || localStorage.getItem('yk_wa') || ''; $('sgov').value = $('sgov').value || localStorage.getItem('yk_gov') || ''; $('sarea').value = $('sarea').value || localStorage.getItem('yk_area') || ''; } catch {}
 }
 const descText = () => [$('ssize').value.trim() && 'المقاسات: ' + $('ssize').value.trim(), $('sdesc').value.trim()].filter(Boolean).join('\n');
 // تنبيه بسيط لو الإعلان ناقص حاجات بتفرق في البيع
@@ -451,8 +452,8 @@ async function post(payExtra) {
     const image = await shrink(dataUrl, 800, 0.8);
     const d = await YK.call('/api/listings', { method: 'POST', body: {
       analysis_id: analysisId, image, title: $('stitle').value.trim(), price: +$('sprice').value, market_cat: $('scat').value, condition: condVal(),
-      governorate: $('sgov').value, whatsapp: $('swa').value.trim(), description: descText(), agree: true, pay_extra: payExtra } });
-    try { localStorage.setItem('yk_wa', $('swa').value.trim()); localStorage.setItem('yk_gov', $('sgov').value); } catch {}
+      governorate: $('sgov').value, area: $('sarea').value.trim(), whatsapp: $('swa').value.trim(), description: descText(), agree: true, pay_extra: payExtra } });
+    try { localStorage.setItem('yk_wa', $('swa').value.trim()); localStorage.setItem('yk_gov', $('sgov').value); localStorage.setItem('yk_area', $('sarea').value.trim()); } catch {}
     const url = d.listing.url, text = L(`للبيع: ${d.listing.title} بـ ${YK.num(d.listing.price)} جنيه 👇 ${url}`, `For sale: ${d.listing.title} for ${YK.num(d.listing.price)} EGP 👇 ${url}`);
     $('sellform').hidden = true; $('sdone').hidden = false; $('slink').value = url;
     $('swa2').href = 'https://wa.me/?text=' + encodeURIComponent(text);
