@@ -200,7 +200,7 @@ main{padding:22px 16px 10px}
      <div><label class="f" for="sgov">المحافظة</label><select id="sgov"><option value="">اختار</option></select></div>
      <div><label class="f" for="swa">رقم واتساب</label><input type="tel" id="swa" dir="ltr" placeholder="01012345678" maxlength="14" autocomplete="tel"></div>
     </div>
-    <label class="f" for="sarea">المدينة أو المنطقة (اختياري)</label><input type="text" id="sarea" maxlength="40" placeholder="مثلاً: مدينة 6 أكتوبر · مدينة نصر · سموحة">
+    <label class="f" for="sarea">المدينة أو المنطقة (اختياري)</label><input type="text" id="sarea" list="sareas" maxlength="40" autocomplete="off" placeholder="اختار من القائمة أو اكتب منطقتك"><datalist id="sareas"></datalist>
     <label class="f" for="ssize">المقاسات (لو ليها مقاس)</label><input type="text" id="ssize" maxlength="80" placeholder="مثلاً: 180×90×75 سم · مقاس 42 · 256 جيجا">
     <label class="f" for="sdesc">الحالة والتفاصيل</label><textarea id="sdesc" maxlength="400" rows="3" placeholder="مثلاً: مستعمل سنة، فيه خدش صغير، معاه العلبة والشاحن · أو: جديد بالضمان"></textarea>
     <div class="mute" id="squal" aria-live="polite"></div>
@@ -239,10 +239,21 @@ main{padding:22px 16px 10px}
 
 <script src="assets/config.js"></script>
 <script src="assets/yk.js"></script>
+<script src="assets/areas.js"></script>
 <script>
 (() => {
 const $ = i => document.getElementById(i);
 let me = null, dataUrl = null, busy = false, stream = null, analysisId = null, lastResult = null, cfg = null;
+// المدن والمناطق بتاعة المحافظة اللي اختارها، والعميل يقدر يكتب غيرها
+let areaGov = '';
+function fillAreas() {
+  const A = window.YK_AREAS || {}, g = $('sgov').value, list = A[g] || [];
+  const old = A[areaGov] || [];
+  if (areaGov && g !== areaGov && old.includes($('sarea').value.trim())) $('sarea').value = '';
+  areaGov = g;
+  $('sareas').replaceChildren(...list.map(a => { const o = document.createElement('option'); o.value = a; return o; }));
+}
+$('sgov').addEventListener('change', fillAreas);
 const modeVal = () => document.querySelector('input[name=mode]:checked').value;
 const setErr = t => { $('err').hidden = !t; $('err').textContent = t || ''; };
 
@@ -427,7 +438,7 @@ function sellForm(r) {
   $('sprice').value = suggest(r);
   $('scat').value = r.market_category || 'other';
   $('ssize').value = ''; $('sdesc').value = ''; quality();
-  try { $('swa').value = $('swa').value || localStorage.getItem('yk_wa') || ''; $('sgov').value = $('sgov').value || localStorage.getItem('yk_gov') || ''; $('sarea').value = $('sarea').value || localStorage.getItem('yk_area') || ''; } catch {}
+  try { $('swa').value = $('swa').value || localStorage.getItem('yk_wa') || ''; $('sgov').value = $('sgov').value || localStorage.getItem('yk_gov') || ''; $('sarea').value = $('sarea').value || localStorage.getItem('yk_area') || ''; } catch {} areaGov = ''; fillAreas();
 }
 const descText = () => [$('ssize').value.trim() && 'المقاسات: ' + $('ssize').value.trim(), $('sdesc').value.trim()].filter(Boolean).join('\n');
 // تنبيه بسيط لو الإعلان ناقص حاجات بتفرق في البيع
@@ -541,6 +552,7 @@ YK.call('/api/config', { token: '' }).then(c => {
   cfg = c; loadMine(); if (me) render();
   fillSelect($('scat'), c.cats.map(x => [x.id, x.name]));
   fillSelect($('sgov'), c.govs.map(g => [g, g]));
+  fillAreas();
 }).catch(() => {});
 
 $('phonebox').onsubmit = async ev => {
