@@ -59,6 +59,7 @@ main{padding:20px 16px}
    <div class="inl"><input type="text" id="ucode" placeholder="كود الحساب أو الإيميل" maxlength="120" dir="ltr"><button class="btn blue" id="find">بحث</button></div>
    <div id="uinfo" class="mute" style="margin-top:10px"></div>
    <div class="inl" style="margin-top:10px"><input type="text" id="upts" placeholder="عدد النقط" inputmode="numeric"><button class="btn yellow" id="give">ضيف نقط</button></div>
+   <div class="inl" style="margin-top:10px"><input type="date" id="uexp" aria-label="صلاحية الرصيد لحد تاريخ"><button class="btn yellow" id="setexp">📅 غيّر صلاحية الرصيد</button></div>
    <button class="btn blue" id="vfy" style="margin-top:10px">✅ فعّل رقم الحساب ده</button>
   </div>
  </div>
@@ -182,6 +183,14 @@ $('give').onclick = async () => {
   if (!confirm(`تضيف ${points} نقطة للكود ${code}؟`)) return;
   try { showUser(await A('/api/admin/credit', { method: 'POST', body: { code, points } })); $('upts').value = ''; }
   catch (e) { $('uinfo').textContent = e.code === 'not_found' ? 'مفيش حساب بالكود ده.' : YK.msg(e.code); }
+};
+$('setexp').onclick = async () => {
+  const code = $('ucode').value.trim(), until = $('uexp').value;
+  if (!code) { $('uinfo').textContent = 'اكتب الإيميل أو الكود الأول.'; return; }
+  if (!until) { $('uinfo').textContent = 'اختار التاريخ.'; return; }
+  if (!confirm(`رصيد الحساب ${code} يفضل صالح لحد آخر يوم ${until}؟`)) return;
+  try { showUser(await A('/api/admin/expiry', { method: 'POST', body: { code, until } })); }
+  catch (e) { $('uinfo').textContent = e.code === 'not_found' ? 'مفيش حساب بالكود أو الإيميل ده.' : e.code === 'bad_date' ? 'التاريخ لازم يكون بعد النهارده وفي خلال 3 سنين.' : YK.msg(e.code); }
 };
 $('vfy').onclick = async () => {
   const code = $('ucode').value.trim(); if (!code) return;
