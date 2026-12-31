@@ -141,7 +141,7 @@ main{padding:22px 16px 10px}
    <button class="over" id="tap" aria-label="افتح الكاميرا"></button>
    <button class="btn yellow snap" id="snap" hidden>التقط الصورة</button>
   </div>
-  <div class="phint" id="phint">💡 للتقدير الأدق: صوّر في نور النهار، على خلفية سادة، والحاجة كلها باينة.</div>
+  <div class="phint" id="phint">💡 للتقدير الأدق: صوّر في نور النهار، على خلفية سادة، والحاجة كلها باينة. 👕 للهدوم والشنط والأحذية خلي الليبل أو الماركة باينين، لأن الماركة بتغيّر السعر جداً.</div>
   <div class="modes" role="radiogroup" aria-label="نوع التحليل">
    <label class="mode"><input type="radio" name="mode" value="search" checked><b>🔍 بحث في الأسعار</b><span>أدق، بيدور على أسعار النهارده · نقطتين (5 جنيه)</span></label>
    <label class="mode"><input type="radio" name="mode" value="quick"><b>⚡ تقدير سريع</b><span>أسرع وأرخص · نقطة واحدة (2.5 جنيه)</span></label>
@@ -167,6 +167,7 @@ main{padding:22px 16px 10px}
    <div id="basis" data-raw style="font-size:14px;margin-top:4px"></div>
    <div class="conf"><i id="confbar"></i></div>
    <div id="conftext" style="font-size:13px;margin-top:4px"></div>
+   <div id="lowconf" hidden style="margin-top:8px;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#6b4e00;font-size:14px;font-weight:600"></div>
   </div>
   <div class="card plant" id="plant" hidden><h3>حالة النبات</h3><div id="pstate" data-raw></div><ul id="ptreat" data-raw></ul>
    <div class="warn">ده اقتراح مبدئي من صورة، وممكن يغلط. راجع مهندس زراعي قبل ما ترش أي مبيد، والتزم بالجرعة المكتوبة على العبوة.</div></div>
@@ -347,7 +348,7 @@ function setPurpose() {
   const p = plantMode();
   document.body.classList.toggle('plantmode', p);
   $('phint').textContent = p ? L('💡 للتشخيص الأدق: صوّر الورق أو الجزء العيان من قريب في نور النهار، ولو تقدر صورة للنبات كله.', '💡 For a better diagnosis: photo the sick leaves or part up close in daylight, and the whole plant if you can.')
-    : L('💡 للتقدير الأدق: صوّر في نور النهار، على خلفية سادة، والحاجة كلها باينة.', '💡 For a better estimate: shoot in daylight, on a plain background, with the whole item visible.');
+    : L('💡 للتقدير الأدق: صوّر في نور النهار، على خلفية سادة، والحاجة كلها باينة. 👕 للهدوم والشنط والأحذية خلي الليبل أو الماركة باينين، لأن الماركة بتغيّر السعر جداً.', '💡 For a better estimate: shoot in daylight, on a plain background, with the whole item visible. 👕 For clothes, bags and shoes, make the label or brand visible — the brand changes the price a lot.');
   $('note').placeholder = p ? L('إيه اللي لاحظته؟ (اختياري): اصفرار، بقع، ذبول، بقاله قد إيه، بتسقيه كل قد إيه...', 'What did you notice? (optional): yellowing, spots, wilting, since when, how often you water...')
     : L('تفاصيل تساعد (اختياري): استعمال سنة، فيه خدش، اللون...', 'Helpful details (optional): used a year, scratched, color...');
   if (!busy) $('go').textContent = goText();
@@ -371,6 +372,11 @@ function show(r) {
   const nlo = r.new_price_min, nhi = r.new_price_max;
   $('basis').textContent = (r.price_basis || '') + (nlo || nhi ? L(` · سعرها جديدة في السوق: ${rng(nlo, nhi)} جنيه`, ` · New price in the market: ${rng(nlo, nhi)} EGP`) : '');
   $('confbar').style.width = r.confidence + '%'; $('conftext').textContent = L(`درجة التأكد: ${YK.num(r.confidence)}%`, `Confidence: ${YK.num(r.confidence)}%`);
+  const low = has && r.confidence < 50, fash = r.market_category === 'fashion';
+  $('lowconf').hidden = !low;
+  if (low) $('lowconf').textContent = fash
+    ? L('⚠️ ده تقدير تقريبي لأن الماركة مش باينة. صوّر الليبل أو اسم الماركة وحلّل تاني عشان سعر أدق.', '⚠️ This is a rough estimate because the brand isn’t visible. Photograph the label or brand name and analyze again for a more accurate price.')
+    : L('⚠️ ده تقدير تقريبي. صوّر الماركة أو الموديل أو الليبل بوضوح وحلّل تاني عشان سعر أدق.', '⚠️ This is a rough estimate. Photograph the brand, model or label clearly and analyze again for a more accurate price.');
   list('where', r.where_to_sell); $('sellcard').hidden = !has || !r.where_to_sell.length;
   $('ad').textContent = r.ad_text || ''; $('adcard').hidden = !has || !r.ad_text;
   list('tips', r.tips); $('tipcard').hidden = !r.tips.length;
