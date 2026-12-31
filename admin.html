@@ -62,6 +62,12 @@ main{padding:20px 16px}
    <div class="inl" style="margin-top:10px"><input type="date" id="uexp" aria-label="صلاحية الرصيد لحد تاريخ"><button class="btn yellow" id="setexp">📅 غيّر صلاحية الرصيد</button></div>
    <button class="btn blue" id="vfy" style="margin-top:10px">✅ فعّل رقم الحساب ده</button>
   </div>
+  <div class="card">
+   <h3>🔔 تنبيهات تيليجرام</h3>
+   <p class="mute" style="margin:0 0 10px">ابعت أي رسالة للبوت بتاعك على تيليجرام، وبعدين دوس الزرار. هيوصلك على تيليجرام كل مشترك جديد وكل طلب شحن.</p>
+   <button class="btn yellow" id="tgset">🔔 ربط تيليجرام وابعت رسالة تجربة</button>
+   <div id="tginfo" class="mute" style="margin-top:8px"></div>
+  </div>
  </div>
 </main>
 <script src="assets/config.js"></script>
@@ -183,6 +189,11 @@ $('give').onclick = async () => {
   if (!confirm(`تضيف ${points} نقطة للكود ${code}؟`)) return;
   try { showUser(await A('/api/admin/credit', { method: 'POST', body: { code, points } })); $('upts').value = ''; }
   catch (e) { $('uinfo').textContent = e.code === 'not_found' ? 'مفيش حساب بالكود ده.' : YK.msg(e.code); }
+};
+$('tgset').onclick = async () => {
+  $('tginfo').textContent = '...';
+  try { await A('/api/admin/tg-setup', { method: 'POST', body: {} }); $('tginfo').textContent = '✅ اتربط. شوف تيليجرام، المفروض وصلتك رسالة تجربة.'; }
+  catch (e) { $('tginfo').textContent = e.code === 'tg_no_token' ? 'لسه ما اتحطش TG_BOT_TOKEN في Cloudflare.' : e.code === 'tg_no_message' ? 'ابعت أي رسالة للبوت على تيليجرام الأول، وبعدين دوس الزرار تاني.' : e.code === 'tg_send_failed' ? 'مقدرتش أبعت الرسالة. اتأكد من التوكن وإنك بعت رسالة للبوت.' : YK.msg(e.code); }
 };
 $('setexp').onclick = async () => {
   const code = $('ucode').value.trim(), until = $('uexp').value;
