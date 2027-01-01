@@ -289,7 +289,7 @@ function costText() {
 function render() {
   $('chip').innerHTML = YK.chip(me);
   $('chip').href = me ? 'topup.html' : '#loginbox';
-  const gOpen = !me && !guestUsed() && !!(cfg && cfg.guest_try);
+  const gOpen = !me && !wantLogin && !guestUsed() && !!(cfg && cfg.guest_try);
   $('guestbox').hidden = !gOpen;
   $('loginbox').hidden = !!me || gOpen;
   document.querySelector('.modes').hidden = !me && gOpen;
@@ -430,6 +430,10 @@ $('go').onclick = async () => {
   scanStop();
   busy = false; $('go').textContent = goText(); render();
 };
+// «دخول» لازم يفتح مربع الدخول حتى لو التجربة المجانية لسه متاحة
+let wantLogin = location.hash === '#loginbox';
+const askLogin = () => { wantLogin = true; render(); setTimeout(() => $('loginbox').scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); };
+$('chip').addEventListener('click', e => { if (!me) { e.preventDefault(); askLogin(); } });
 const guestUsed = () => { try { return localStorage.getItem('yk_gtry') === '1'; } catch { return false; } };
 const markGuest = () => { try { localStorage.setItem('yk_gtry', '1'); } catch {} };
 const vidOf = () => { let v = ''; try { v = localStorage.getItem('yk_vid') || ''; } catch {} if (!/^[a-f0-9]{32}$/.test(v)) { v = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('yk_vid', v); } catch {} } return v; };
