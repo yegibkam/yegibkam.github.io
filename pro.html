@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سجّل كصنايعي - يجيب كام؟</title>
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b2a6b">
-<meta name="description" content="إنت صنايعي؟ اعرض شغلك ورقمك على يجيب كام؟ والناس في منطقتك توصلك على الواتساب. أول شهر ببلاش.">
+<meta name="description" content="إنت صنايعي؟ اعرض شغلك ورقمك على يجيب كام؟ والناس في منطقتك توصلك على الواتساب. أول شهرين ببلاش.">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/yk.css">
 <style>
@@ -31,7 +31,7 @@ select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;b
 <header class="top">
  <div class="wrap bar"><a class="logo" href="./" style="white-space:nowrap">يجيب كام؟</a><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="chip" href="pros.html"><span data-lang="ar">🔧 كل الصنايعية</span><span data-lang="en">🔧 All pros</span></a></span></div>
  <div class="wrap hero"><h1><span data-lang="ar">اعرض شغلك كصنايعي 🔧</span><span data-lang="en">List your trade 🔧</span></h1>
- <p><span data-lang="ar">الناس في منطقتك هتلاقيك وتكلمك على الواتساب على طول. أول شهر ببلاش، وبعد كده 10 جنيه بس في الشهر.</span><span data-lang="en">People in your area will find you and message you on WhatsApp. First month free, then just 10 EGP a month.</span></p></div>
+ <p><span data-lang="ar">الناس في منطقتك هتلاقيك وتكلمك على الواتساب على طول. أول شهرين ببلاش، وبعد كده 10 جنيه بس في الشهر.</span><span data-lang="en">People in your area will find you and message you on WhatsApp. First two months free, then just 10 EGP a month.</span></p></div>
 </header>
 <main class="wrap">
  <div class="err" id="err" hidden></div>
@@ -40,7 +40,7 @@ select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;b
  <div class="card" id="loginbox" hidden>
   <h3><span data-lang="ar">ادخل برقم الواتساب بتاعك</span><span data-lang="en">Sign in with your WhatsApp number</span></h3>
   <ul class="perks">
-   <li><span data-lang="ar">أول شهر ببلاش، وبعد كده 10 جنيه في الشهر</span><span data-lang="en">First month free, then 10 EGP a month</span></li>
+   <li><span data-lang="ar">أول شهرين ببلاش، وبعد كده 10 جنيه في الشهر</span><span data-lang="en">First two months free, then 10 EGP a month</span></li>
    <li><span data-lang="ar">الترتيب بتقييم العملاء، مش بالفلوس</span><span data-lang="en">Ranked by customer reviews, not money</span></li>
    <li><span data-lang="ar">العميل بيكلمك واتساب على طول</span><span data-lang="en">Customers message you directly on WhatsApp</span></li>
   </ul>
@@ -140,8 +140,8 @@ function render() {
     $('renew').textContent = L(`🔁 جدّد شهر كمان بـ ${YK.pts(D.price)}`, `🔁 Renew for another month · ${YK.pts(D.price)}`);
   }
   $('ftitle').textContent = p ? L('عدّل بياناتك', 'Edit your details') : L('بياناتك', 'Your details');
-  $('save').textContent = p ? L('حفظ التعديلات', 'Save changes') : (D.trial_used ? L('انشر البروفايل', 'Publish profile') : L('انشر ببلاش أول شهر 🎁', 'Publish — first month free 🎁'));
-  $('trialnote').textContent = p ? '' : D.trial_used ? L('الشهر المجاني اتاخد قبل كده. بعد النشر جدّد الاشتراك بـ 10 جنيه في الشهر.', 'The free month was already used. After publishing, renew for 10 EGP a month.') : L(`أول ${YK.num(D.trial_days)} يوم ببلاش. بعدها تقدر تجدّد بـ 10 جنيه في الشهر من رصيدك، ولو ما جددتش البروفايل بيختفي لوحده، ومفيش أي خصم تلقائي.`, `First ${YK.num(D.trial_days)} days free. After that you can renew for 10 EGP a month from your balance. If you don’t, the profile just hides — nothing is charged automatically.`);
+  $('save').textContent = p ? L('حفظ التعديلات', 'Save changes') : (D.trial_used ? L('انشر البروفايل', 'Publish profile') : L('انشر ببلاش أول شهرين 🎁', 'Publish — first two months free 🎁'));
+  $('trialnote').textContent = p ? '' : D.trial_used ? L('الشهرين المجانيين اتاخدوا قبل كده. بعد النشر جدّد الاشتراك بـ 10 جنيه في الشهر.', 'The free months were already used. After publishing, renew for 10 EGP a month.') : L(`أول ${YK.num(D.trial_days)} يوم ببلاش. بعدها تقدر تجدّد بـ 10 جنيه في الشهر من رصيدك، ولو ما جددتش البروفايل بيختفي لوحده، ومفيش أي خصم تلقائي.`, `First ${YK.num(D.trial_days)} days free. After that you can renew for 10 EGP a month from your balance. If you don’t, the profile just hides — nothing is charged automatically.`);
 }
 function fillForm() {
   const sel = $('trade'); sel.textContent = '';
