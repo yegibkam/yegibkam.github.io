@@ -110,8 +110,12 @@ main{padding:22px 16px 10px}
   <p>صوّر أي حاجة، وأنا أقولك هي إيه، وتتباع بكام في مصر، وفين تبيعها.</p>
   <div class="acct" id="acct" hidden></div>
   <div class="welcome" id="welcome" hidden></div>
+  <div class="loginbox" id="guestbox" hidden>
+   <b><span data-lang="ar">جرّب أول تحليل ببلاش ومن غير تسجيل 🎁</span><span data-lang="en">Try your first analysis free, no sign-up 🎁</span></b>
+   <span style="margin:0"><span data-lang="ar">صوّر أي حاجة تحت، وهقولك هي إيه وتتباع بكام.</span><span data-lang="en">Snap anything below and I’ll tell you what it is and what it sells for.</span></span>
+  </div>
   <div class="loginbox" id="loginbox" hidden>
-   <b><span data-lang="ar">ادخل برقم الواتساب وخد 3 تحليلات مجانية 🎁</span><span data-lang="en">Sign in with WhatsApp and get 3 free analyses 🎁</span></b>
+   <b id="logintitle"><span data-lang="ar">ادخل برقم الواتساب وخد 3 تحليلات مجانية 🎁</span><span data-lang="en">Sign in with WhatsApp and get 3 free analyses 🎁</span></b>
    <span><span data-lang="ar">من غير إيميل ولا كلمة سر، ورقمك بيتفعّل في نفس الخطوة.</span><span data-lang="en">No email or password — your number is verified in the same step.</span></span>
    <div id="wabtn" style="width:100%"></div>
    <span style="margin-top:10px;font-size:14px;opacity:.85"><span data-lang="ar">أو ادخل بجوجل</span><span data-lang="en">or sign in with Google</span></span>
@@ -171,6 +175,11 @@ main{padding:22px 16px 10px}
    <div class="conf"><i id="confbar"></i></div>
    <div id="conftext" style="font-size:13px;margin-top:4px"></div>
    <div id="lowconf" hidden style="margin-top:8px;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#6b4e00;font-size:14px;font-weight:600"></div>
+  </div>
+  <div class="loginbox" id="guestcta" hidden style="margin-top:14px;background:#1b2a6b">
+   <b><span data-lang="ar">عجبك؟ خد 3 تحليلات كمان ببلاش 🎁</span><span data-lang="en">Like it? Get 3 more free analyses 🎁</span></b>
+   <span><span data-lang="ar">سجّل برقم الواتساب في ثانية، واعرض حاجتك للبيع ببلاش.</span><span data-lang="en">Sign in with WhatsApp in a second and list your item for free.</span></span>
+   <button class="btn yellow" type="button" id="guestgo">💬 سجّل برقم الواتساب</button>
   </div>
   <div class="card plant" id="plant" hidden><h3>حالة النبات</h3><div id="pstate" data-raw></div><ul id="ptreat" data-raw></ul>
    <div class="warn">ده اقتراح مبدئي من صورة، وممكن يغلط. راجع مهندس زراعي قبل ما ترش أي مبيد، والتزم بالجرعة المكتوبة على العبوة.</div></div>
@@ -280,7 +289,11 @@ function costText() {
 function render() {
   $('chip').innerHTML = YK.chip(me);
   $('chip').href = me ? 'topup.html' : '#loginbox';
-  $('loginbox').hidden = !!me;
+  const gOpen = !me && !guestUsed() && !!(cfg && cfg.guest_try);
+  $('guestbox').hidden = !gOpen;
+  $('loginbox').hidden = !!me || gOpen;
+  document.querySelector('.modes').hidden = !me && gOpen;
+  if (!$('loginbox').hidden) setTimeout(() => gRender(), 0);
   $('acct').hidden = !me;
   if (me) {
     const esc = v => String(v || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -294,7 +307,12 @@ function render() {
   $('verifytaken').hidden = !vt;
   if (vt) { $('verifytaken').textContent = L(`⚠️ الواتساب اللي بعتّ منه الرسالة (رقم آخره ${vt}) متفعّل على حساب تاني، فالحساب ده ما اتفعّلش. ابعت الرسالة من واتساب الرقم اللي كتبته فوق، أو اخرج وادخل بحسابك القديم.`, `⚠️ The WhatsApp you sent from (number ending ${vt}) is already verified on another account, so this one wasn't verified. Send the message from the WhatsApp of the number you entered, or sign out and use your old account.`); $('verifywait').hidden = true; }
   $('balcard').hidden = $('invite').hidden = !me;
-  if (!me) { $('costline').textContent = ''; $('go').disabled = true; return; }
+  if (!me) {
+    $('costline').textContent = gOpen ? L('أول تحليل ببلاش من غير تسجيل 🎁 (تقدير سريع)', 'First analysis free, no sign-up 🎁 (quick estimate)') : '';
+    $('go').disabled = !gOpen || !dataUrl || busy;
+    if (gOpen) document.querySelector('input[name=mode][value=quick]').checked = true;
+    return;
+  }
   $('costline').textContent = costText();
   $('go').disabled = !dataUrl || busy || !me.phone;
   const c = me.credits;
@@ -392,6 +410,7 @@ function show(r) {
 $('go').onclick = async () => {
   if (!dataUrl || busy) return;
   busy = true; render(); setErr('');
+  if (!me) return guestGo();
   const m = modeVal();
   $('go').textContent = m === 'search' ? 'بحلل وبدور على الأسعار... (لحد دقيقة)' : 'بحلل...';
   scanStart(m);
@@ -411,6 +430,27 @@ $('go').onclick = async () => {
   scanStop();
   busy = false; $('go').textContent = goText(); render();
 };
+const guestUsed = () => { try { return localStorage.getItem('yk_gtry') === '1'; } catch { return false; } };
+const markGuest = () => { try { localStorage.setItem('yk_gtry', '1'); } catch {} };
+const vidOf = () => { let v = ''; try { v = localStorage.getItem('yk_vid') || ''; } catch {} if (!/^[a-f0-9]{32}$/.test(v)) { v = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('yk_vid', v); } catch {} } return v; };
+async function guestGo() {
+  $('go').textContent = L('بحلل...', 'Analyzing...');
+  scanStart('quick');
+  try {
+    const d = await YK.call('/api/analyze-guest', { method: 'POST', token: '', body: { image: dataUrl, vid: vidOf(), note: $('note').value.trim(), condition: plantMode() ? '' : acondVal(), purpose: plantMode() ? 'plant' : 'price', lang: window.YK_LANG } });
+    markGuest(); lastResult = d.result; show(d.result); $('sell').hidden = true; $('guestcta').hidden = false;
+    window.ykTrack && ykTrack('ViewContent');
+    (plantMode() && d.result.plant ? $('plant') : $('res')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {
+    if (e.code === 'guest_used' || e.code === 'guest_busy') { markGuest(); setErr(e.code === 'guest_used' ? L('إنت جرّبت التحليل المجاني قبل كده. سجّل برقم الواتساب وخد 3 تحليلات كمان ببلاش 🎁', 'You already used the free try. Sign in with WhatsApp and get 3 more free analyses 🎁') : L('التجربة من غير تسجيل زحمة دلوقتي. سجّل برقم الواتساب وخد 3 تحليلات ببلاش 🎁', 'The no-sign-up try is busy right now. Sign in with WhatsApp and get 3 free analyses 🎁')); }
+    else setErr(YK.msg(e.code));
+    $('err').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  scanStop();
+  busy = false; $('go').textContent = goText(); render();
+}
+$('guestgo').textContent = L('💬 سجّل برقم الواتساب', '💬 Continue with WhatsApp');
+$('guestgo').onclick = () => { $('guestcta').hidden = true; render(); $('loginbox').scrollIntoView({ behavior: 'smooth', block: 'center' }); const b = $('wabtn').querySelector('button'); b && b.click(); };
 let scanT = null;
 function scanStart(m) {
   const steps = m === 'search'
@@ -559,7 +599,7 @@ async function loadMine() {
   });
 }
 YK.call('/api/config', { token: '' }).then(c => {
-  cfg = c; loadMine(); if (me) render();
+  cfg = c; loadMine(); render();
   fillSelect($('scat'), c.cats.map(x => [x.id, x.name]));
   fillSelect($('sgov'), c.govs.map(g => [g, g]));
   fillAreas();
@@ -597,10 +637,14 @@ document.addEventListener('visibilitychange', async () => {
   try { const m = (await YK.call('/api/me')).me; if (m.phone_verified) { clearInterval(verifyPoll); me = m; $('verifywait').hidden = true; render(); showWelcome(); } else if (m.verify_taken) { clearInterval(verifyPoll); me = m; render(); } } catch {}
 });
 const showLogin = () => {
-  const onMe = m => { me = m; setErr(''); render(); loadMine(); };
+  const onMe = m => { me = m; setErr(''); $('guestcta').hidden = true; render(); loadMine(); };
   YKWA.button($('wabtn'), m => { onMe(m); if (m.phone_verified) showWelcome(); }, e => setErr(e.code === 'login_expired' ? L('الكود خلص، دوس «ادخل برقم الواتساب» تاني.', 'The code expired, tap “Continue with WhatsApp” again.') : YK.msg(e.code)));
-  YK.signIn($('gbtn'), onMe, e => setErr(YK.msg(e.code)));
+  gRender = () => { if (gDone || $('loginbox').hidden) return; gDone = true; YK.signIn($('gbtn'), onMe, e => setErr(YK.msg(e.code))); };
+  gRender();
 };
+// جوجل بيرفض الدخول من متصفح فيسبوك وإنستجرام جوه التطبيق، فبنخفي زراره هناك ونسيب الواتساب
+let gDone = /FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent), gRender = () => {};
+if (gDone) { $('gbtn').hidden = true; $('gbtn').previousElementSibling.hidden = true; }
 YK.ensure().then(m => { me = m; if (!me) showLogin(); render(); loadMine(); }).catch(e => setErr(YK.msg(e.code)));
 })();
 </script>
