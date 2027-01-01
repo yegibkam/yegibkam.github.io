@@ -21,6 +21,7 @@ select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;b
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row .btn{flex:1 1 150px}
 .wa{background:#25d366;color:#fff}
 .perks{margin:10px 0 0;padding-inline-start:20px}
+.wainfo{background:#e8f6ee;border-radius:12px;padding:10px 12px;margin:14px 0 0;font-size:15px}.wainfo button{background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;font:inherit;font-size:14px}
 .danger{background:none;border:0;color:var(--hot);text-decoration:underline;cursor:pointer;margin-top:12px}
 </style>
 <script src="assets/i18n.js"></script>
@@ -37,13 +38,13 @@ select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;b
  <div class="okmsg" id="ok" hidden></div>
 
  <div class="card" id="loginbox" hidden>
-  <h3><span data-lang="ar">ادخل بحساب جوجل الأول</span><span data-lang="en">Sign in with Google first</span></h3>
+  <h3><span data-lang="ar">ادخل برقم الواتساب بتاعك</span><span data-lang="en">Sign in with your WhatsApp number</span></h3>
   <ul class="perks">
    <li><span data-lang="ar">أول شهر ببلاش، وبعد كده 10 جنيه في الشهر</span><span data-lang="en">First month free, then 10 EGP a month</span></li>
    <li><span data-lang="ar">الترتيب بتقييم العملاء، مش بالفلوس</span><span data-lang="en">Ranked by customer reviews, not money</span></li>
    <li><span data-lang="ar">العميل بيكلمك واتساب على طول</span><span data-lang="en">Customers message you directly on WhatsApp</span></li>
   </ul>
-  <div id="gbtn" style="margin-top:14px"></div>
+  <div id="wabtn" style="margin-top:14px"></div>
  </div>
 
  <div class="card" id="phonebox" hidden>
@@ -77,12 +78,13 @@ select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;b
    <div><label class="f" for="gov"><span data-lang="ar">المحافظة</span><span data-lang="en">Governorate</span></label><select id="gov" required></select></div>
    <div><label class="f" for="area"><span data-lang="ar">المنطقة</span><span data-lang="en">Area</span></label><input type="text" id="area" list="areas" maxlength="40"><datalist id="areas"></datalist></div>
   </div>
-  <label class="f" for="wa"><span data-lang="ar">رقم الواتساب اللي العملاء هيكلموك عليه</span><span data-lang="en">WhatsApp number customers will use</span></label>
-  <input type="tel" id="wa" inputmode="numeric" maxlength="14" dir="ltr" placeholder="01012345678" required>
+  <p class="wainfo" id="wainfo" hidden></p>
+  <div id="wabox"><label class="f" for="wa"><span data-lang="ar">رقم الواتساب اللي العملاء هيكلموك عليه</span><span data-lang="en">WhatsApp number customers will use</span></label>
+  <input type="tel" id="wa" inputmode="numeric" maxlength="14" dir="ltr" placeholder="01012345678" required></div>
+  <label class="f"><span data-lang="ar">📷 صورة من شغلك (اختياري، بس بتجيبلك عملاء أكتر)</span><span data-lang="en">📷 A photo of your work (optional, but gets you more customers)</span></label>
+  <div class="photo"><img id="prev" alt="" hidden><div><input type="file" id="file" accept="image/*"></div></div>
   <label class="f" for="bio"><span data-lang="ar">نبذة عن شغلك (اختياري)</span><span data-lang="en">About your work (optional)</span></label>
-  <textarea id="bio" maxlength="400" rows="4"></textarea>
-  <label class="f"><span data-lang="ar">صورة من شغلك</span><span data-lang="en">A photo of your work</span></label>
-  <div class="photo"><img id="prev" alt="" hidden><div><input type="file" id="file" accept="image/*"><p class="mute" style="margin:6px 0 0"><span data-lang="ar">أحسن صورة لشغل عملته، أو صورتك وإنت شغال.</span><span data-lang="en">Your best finished job, or you at work.</span></p></div></div>
+  <textarea id="bio" maxlength="400" rows="3"></textarea>
   <button class="btn yellow wide" id="save" type="submit"></button>
   <p class="mute" id="trialnote"></p>
   <button class="danger" id="remove" type="button" hidden><span data-lang="ar">شيل البروفايل بتاعي</span><span data-lang="en">Remove my profile</span></button>
@@ -92,6 +94,7 @@ select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;b
 <script src="assets/config.js"></script>
 <script src="assets/areas.js"></script>
 <script src="assets/yk.js"></script>
+<script src="assets/walogin.js"></script>
 <script>
 (() => {
 const $ = i => document.getElementById(i);
@@ -104,6 +107,7 @@ const MSG = {
   bad_name: L('اكتب اسمك أو اسم الورشة.', 'Enter your name or business name.'),
   bad_trade: L('اختار مهنتك (ولو «مهنة تانية» اكتبها).', 'Choose your trade (or type it if “Other”).'),
   bad_image: L('حط صورة من شغلك.', 'Add a photo of your work.'),
+  login_expired: L('الكود خلص، دوس «ادخل برقم الواتساب» تاني وابعت الرسالة الجديدة.', 'The code expired. Tap “Continue with WhatsApp” again and send the new message.'),
 };
 const msg = c => MSG[c] || YK.msg(c);
 function fillAreas() { $('areas').textContent = ''; (window.YK_AREAS[$('gov').value] || []).forEach(a => { const o = document.createElement('option'); o.value = a; $('areas').append(o); }); }
@@ -149,11 +153,18 @@ function fillForm() {
   if (p) { $('name').value = p.name; sel.value = p.trade; $('tother').value = p.trade_other; gs.value = p.governorate; $('area').value = p.area; $('wa').value = '0' + String(p.whatsapp).replace(/^20/, ''); $('bio').value = p.bio; $('prev').src = p.image + '?t=' + Date.now(); $('prev').hidden = false; }
   else { try { $('area').value = localStorage.getItem('yk_area') || ''; } catch {} if (D.me.phone) $('wa').value = D.me.phone; }
   $('otherbox').hidden = sel.value !== 'other'; fillAreas();
+  // الرقم المتفعّل بيتحط لوحده، ولو عايز رقم تاني يدوس «غيّره»
+  const mine = D.me.phone && (!p || '0' + String(p.whatsapp).replace(/^20/, '') === D.me.phone);
+  $('wabox').hidden = !!mine; $('wainfo').hidden = !mine;
+  if (mine) {
+    $('wa').value = D.me.phone; $('wainfo').textContent = L(`📱 العملاء هيكلموك واتساب على ${D.me.phone} `, `📱 Customers will message you on WhatsApp at ${D.me.phone} `);
+    const ch = document.createElement('button'); ch.type = 'button'; ch.textContent = L('رقم تاني؟', 'Different number?');
+    ch.onclick = () => { $('wainfo').hidden = true; $('wabox').hidden = false; $('wa').focus(); }; $('wainfo').append(ch);
+  }
 }
 async function reload() { D = await YK.call('/api/my-pro'); fillForm(); render(); }
 $('form').onsubmit = async e => {
   e.preventDefault(); setErr(''); setOk('');
-  if (!D.pro && !img) return setErr(msg('bad_image'));
   const b = $('save'); b.disabled = true;
   try {
     const had = !!D.pro;
@@ -198,7 +209,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && D 
   try {
     cfg = await YK.call('/api/config', { token: '' });
     const me = await YK.ensure();
-    if (!me) { $('loginbox').hidden = false; YK.signIn($('gbtn'), () => reload().then(() => { $('loginbox').hidden = true; }).catch(e => setErr(msg(e.code))), e => setErr(msg(e.code))); return; }
+    if (!me) {
+      $('loginbox').hidden = false;
+      const done = () => reload().then(() => { $('loginbox').hidden = true; setErr(''); }).catch(e => setErr(msg(e.code)));
+      YKWA.button($('wabtn'), done, e => setErr(msg(e.code)));
+      return;
+    }
     await reload();
   } catch (e) { setErr(msg(e.code)); }
 })();
