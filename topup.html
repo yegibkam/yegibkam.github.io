@@ -43,7 +43,9 @@ th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}
  <div class="err" id="err" hidden></div>
  <div class="card" id="logincard" hidden>
   <h3>سجّل دخول الأول</h3>
-  <p class="mute">ادخل بحساب جوجل عشان الرصيد يتحفظ على حسابك.</p>
+  <p class="mute"><span data-lang="ar">ادخل برقم الواتساب عشان الرصيد يتحفظ على حسابك.</span><span data-lang="en">Sign in with your WhatsApp number so the credit is saved to your account.</span></p>
+  <div id="wabtn"></div>
+  <p class="mute" style="text-align:center;margin:12px 0 6px"><span data-lang="ar">أو ادخل بجوجل</span><span data-lang="en">or sign in with Google</span></p>
   <div id="gbtn" style="display:flex;gap:8px;flex-wrap:wrap;min-height:44px"></div>
  </div>
  <div id="body" hidden>
@@ -97,6 +99,7 @@ th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}
 
 <script src="assets/config.js"></script>
 <script src="assets/yk.js"></script>
+<script src="assets/walogin.js"></script>
 <script>
 (() => {
 const $ = i => document.getElementById(i);
@@ -177,7 +180,9 @@ Promise.all([YK.ensure(), YK.call('/api/config', { token: '' })]).then(([m, c]) 
   if (m) return start(m);
   $('chip').innerHTML = YK.chip(null);
   $('logincard').hidden = false;
-  YK.signIn($('gbtn'), m2 => start(m2).catch(e => setErr(YK.msg(e.code))), e => setErr(YK.msg(e.code)));
+  const go = m2 => { $('logincard').hidden = true; start(m2).catch(e => setErr(YK.msg(e.code))); };
+  YKWA.button($('wabtn'), go, e => setErr(e.code === 'login_expired' ? L('الكود خلص، جرّب تاني.', 'The code expired, try again.') : YK.msg(e.code)));
+  YK.signIn($('gbtn'), go, e => setErr(YK.msg(e.code)));
 }).catch(e => setErr(YK.msg(e.code)));
 })();
 </script>
