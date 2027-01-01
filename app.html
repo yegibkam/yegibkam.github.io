@@ -65,6 +65,7 @@ main{padding:22px 16px 10px}
 #gbtn input{max-width:220px}
 #wabtn p{color:#c9d0f2!important}#wabtn p:last-child{color:#7ee2a8!important}
 .sell{border:2px solid var(--tag)}
+.sell details.more{margin-top:12px}.sell details.more summary{cursor:pointer;font-weight:700;color:#1b2a6b;padding:6px 0}
 .sell select,.sell input[type=number]{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;font-size:16px;color:var(--ink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .acond{margin:10px 0}
@@ -177,8 +178,8 @@ main{padding:22px 16px 10px}
    <div id="lowconf" hidden style="margin-top:8px;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#6b4e00;font-size:14px;font-weight:600"></div>
   </div>
   <div class="loginbox" id="guestcta" hidden style="margin-top:14px;background:#1b2a6b">
-   <b><span data-lang="ar">عجبك؟ خد 3 تحليلات كمان ببلاش 🎁</span><span data-lang="en">Like it? Get 3 more free analyses 🎁</span></b>
-   <span><span data-lang="ar">سجّل برقم الواتساب في ثانية، واعرض حاجتك للبيع ببلاش.</span><span data-lang="en">Sign in with WhatsApp in a second and list your item for free.</span></span>
+   <b><span data-lang="ar">عايز تبيعها؟ 🏷️ أو تحلل حاجة تانية؟</span><span data-lang="en">Want to sell it? 🏷️ Or analyze something else?</span></b>
+   <span><span data-lang="ar">سجّل برقم الواتساب في ثانية، وإعلانك هيكمّل على طول من غير ما تصوّر تاني. ومعاك 3 تحليلات كمان ببلاش 🎁</span><span data-lang="en">Sign in with WhatsApp in a second and your listing continues right away, no new photo needed. Plus 3 more free analyses 🎁</span></span>
    <button class="btn yellow" type="button" id="guestgo">💬 سجّل برقم الواتساب</button>
   </div>
   <div class="card plant" id="plant" hidden><h3>حالة النبات</h3><div id="pstate" data-raw></div><ul id="ptreat" data-raw></ul>
@@ -191,7 +192,7 @@ main{padding:22px 16px 10px}
   <div class="card sell" id="sell" hidden>
    <h3>اعرضها للبيع 🏷️</h3>
    <p class="mute" style="margin:0">اعمل إعلان في دقيقة، وخد لينك تنشره على فيسبوك وواتساب. أول 3 إعلانات ببلاش لو نشرتها خلال 15 يوم من فتح حسابك، والإعلان المجاني بيفضل 30 يوم. بعد كده الإعلان بـ 4 نقط (10 جنيه) وبيفضل 30 يوم برضه.</p>
-   <details class="tips" open>
+   <details class="tips">
     <summary>📋 إعلانك يتباع أسرع لو…</summary>
     <ul>
      <li><b>الصورة واضحة:</b> نور النهار، خلفية سادة، والحاجة كلها في الصورة. لو الصورة مش حلوة، صوّر تاني قبل ما تنشر.</li>
@@ -213,8 +214,10 @@ main{padding:22px 16px 10px}
      <div><label class="f" for="sgov">المحافظة</label><select id="sgov"><option value="">اختار</option></select></div>
      <div><label class="f" for="swa">رقم واتساب</label><input type="tel" id="swa" dir="ltr" placeholder="01012345678" maxlength="14" autocomplete="tel"></div>
     </div>
+    <details class="more"><summary><span data-lang="ar">➕ المنطقة والمقاسات (اختياري)</span><span data-lang="en">➕ Area and size (optional)</span></summary>
     <label class="f" for="sarea">المدينة أو المنطقة (اختياري)</label><input type="text" id="sarea" list="sareas" maxlength="40" autocomplete="off" placeholder="اختار من القائمة أو اكتب منطقتك"><datalist id="sareas"></datalist>
     <label class="f" for="ssize">المقاسات (لو ليها مقاس)</label><input type="text" id="ssize" maxlength="80" placeholder="مثلاً: 180×90×75 سم · مقاس 42 · 256 جيجا">
+    </details>
     <label class="f" for="sdesc">الحالة والتفاصيل</label><textarea id="sdesc" maxlength="400" rows="3" placeholder="مثلاً: مستعمل سنة، فيه خدش صغير، معاه العلبة والشاحن · أو: جديد بالضمان"></textarea>
     <div class="mute" id="squal" aria-live="polite"></div>
     <label class="agree"><input type="checkbox" id="sagree"><span>موافق إن الصورة ورقم الواتساب يظهروا لأي حد يفتح الإعلان، وإن الحاجة دي ملكي ومسموح بيعها.</span></label>
@@ -287,6 +290,7 @@ function costText() {
   return 'محتاج تشحن رصيد عشان تكمّل.';
 }
 function render() {
+  if (me) setTimeout(claimPend, 0);
   $('chip').innerHTML = YK.chip(me);
   $('chip').href = me ? 'topup.html' : '#loginbox';
   const gOpen = !me && !wantLogin && !guestUsed() && !!(cfg && cfg.guest_try);
@@ -437,12 +441,30 @@ $('chip').addEventListener('click', e => { if (!me) { e.preventDefault(); askLog
 const guestUsed = () => { try { return localStorage.getItem('yk_gtry') === '1'; } catch { return false; } };
 const markGuest = () => { try { localStorage.setItem('yk_gtry', '1'); } catch {} };
 const vidOf = () => { let v = ''; try { v = localStorage.getItem('yk_vid') || ''; } catch {} if (!/^[a-f0-9]{32}$/.test(v)) { v = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('yk_vid', v); } catch {} } return v; };
+// تحليل الزائر بيتحفظ على الجهاز، ولما يسجّل نكمّل بيه فورم البيع
+const PK = 'yk_gpend';
+function savePend(d) { if (!d.analysis_id) return; try { localStorage.setItem(PK, JSON.stringify({ id: d.analysis_id, img: dataUrl, t: Date.now() })); } catch { try { localStorage.setItem(PK, JSON.stringify({ id: d.analysis_id, img: '', t: Date.now() })); } catch {} } }
+let claiming = false;
+async function claimPend() {
+  if (!me || claiming) return;
+  let p = null; try { p = JSON.parse(localStorage.getItem(PK) || 'null'); } catch {}
+  if (!p || !p.id) return;
+  claiming = true;
+  try { localStorage.removeItem(PK); } catch {}
+  if (Date.now() - p.t > 36e5 * 40) return;
+  try {
+    const d = await YK.call('/api/claim-guest', { method: 'POST', body: { analysis_id: p.id, vid: vidOf() } });
+    if (p.img) { dataUrl = p.img; $('shot').querySelector('img')?.remove(); const im = new Image(); im.src = dataUrl; im.alt = 'الصورة اللي هتتحلل'; $('shot').prepend(im); $('hint').hidden = true; }
+    analysisId = d.analysis_id; lastResult = d.result; show(d.result);
+    if (dataUrl) { sellForm(d.result); setTimeout(() => $('sell').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300); }
+  } catch {}
+}
 async function guestGo() {
   $('go').textContent = L('بحلل...', 'Analyzing...');
   scanStart('quick');
   try {
     const d = await YK.call('/api/analyze-guest', { method: 'POST', token: '', body: { image: dataUrl, vid: vidOf(), note: $('note').value.trim(), condition: plantMode() ? '' : acondVal(), purpose: plantMode() ? 'plant' : 'price', lang: window.YK_LANG } });
-    markGuest(); lastResult = d.result; show(d.result); $('sell').hidden = true; $('guestcta').hidden = false;
+    markGuest(); lastResult = d.result; analysisId = d.analysis_id || null; savePend(d); show(d.result); $('sell').hidden = true; $('guestcta').hidden = false;
     window.ykTrack && ykTrack('ViewContent');
     (plantMode() && d.result.plant ? $('plant') : $('res')).scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) {
@@ -492,7 +514,7 @@ function sellForm(r) {
   $('sprice').value = suggest(r);
   $('scat').value = r.market_category || 'other';
   $('ssize').value = ''; $('sdesc').value = ''; quality();
-  try { $('swa').value = $('swa').value || localStorage.getItem('yk_wa') || ''; $('sgov').value = $('sgov').value || localStorage.getItem('yk_gov') || ''; $('sarea').value = $('sarea').value || localStorage.getItem('yk_area') || ''; } catch {} areaGov = ''; fillAreas();
+  try { $('swa').value = $('swa').value || localStorage.getItem('yk_wa') || (me && me.phone ? String(me.phone).replace(/^\+?20/, '0') : ''); $('sgov').value = $('sgov').value || localStorage.getItem('yk_gov') || ''; $('sarea').value = $('sarea').value || localStorage.getItem('yk_area') || ''; } catch {} areaGov = ''; fillAreas();
 }
 const descText = () => [$('ssize').value.trim() && 'المقاسات: ' + $('ssize').value.trim(), $('sdesc').value.trim()].filter(Boolean).join('\n');
 // تنبيه بسيط لو الإعلان ناقص حاجات بتفرق في البيع
