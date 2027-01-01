@@ -51,7 +51,7 @@ main{padding:16px}
 </header>
 <main class="wrap">
  <div class="err" id="err" hidden></div>
- <div class="card" id="loginbox" hidden><h3><span data-lang="ar">سجّل دخول عشان تقيّم</span><span data-lang="en">Sign in to leave a review</span></h3><div id="gbtn"></div></div>
+ <div class="card" id="loginbox" hidden><h3><span data-lang="ar">سجّل دخول عشان تقيّم</span><span data-lang="en">Sign in to leave a review</span></h3><div id="wabtn"></div><p class="mute" style="text-align:center;margin:12px 0 6px"><span data-lang="ar">أو بإيميل جوجل</span><span data-lang="en">or with Google</span></p><div id="gbtn"></div></div>
  <form class="search" id="sform" role="search"><input type="search" id="q" maxlength="80" aria-label="بحث"><button class="btn blue" type="submit"><span data-lang="ar">دوّر</span><span data-lang="en">Search</span></button></form>
  <div class="groups" id="groups" role="group"></div>
  <div class="trades" id="trades" role="group"></div>
@@ -75,6 +75,7 @@ main{padding:16px}
 <script src="assets/config.js"></script>
 <script src="assets/areas.js"></script>
 <script src="assets/yk.js"></script>
+<script src="assets/walogin.js"></script>
 <script>
 (() => {
 const $ = i => document.getElementById(i);
@@ -86,7 +87,9 @@ if (/^[A-Z0-9]{8}$/.test(q.get('back') || '')) ls.set('yk_back', q.get('back'));
 if (ls.get('yk_back') && ls.get('yk_token')) { const b = ls.get('yk_back'); ls.set('yk_back', ''); location.replace('/l/p/' + b); return; }
 if (q.get('login') === '1' && !ls.get('yk_token')) {
   $('loginbox').hidden = false;
-  YK.signIn($('gbtn'), () => { const b = ls.get('yk_back'); ls.set('yk_back', ''); location.href = b ? '/l/p/' + b : 'pros.html'; }, e => setErr(YK.msg(e.code)));
+  const back = () => { const b = ls.get('yk_back'); ls.set('yk_back', ''); location.href = b ? '/l/p/' + b : 'pros.html'; };
+  YKWA.button($('wabtn'), back, e => setErr(e.code === 'login_expired' ? L('الكود خلص، جرّب تاني.', 'The code expired, try again.') : YK.msg(e.code)));
+  YK.signIn($('gbtn'), back, e => setErr(YK.msg(e.code)));
 }
 let seq = 0, trade = q.get('trade') || '', group = '', gov = q.get('gov') || '', area = q.get('area') || '', term = q.get('q') || '', offset = 0, T0 = null;
 $('q').placeholder = L('بتدوّر على إيه؟ مثلاً: سباك، تكييف، نقاش', 'What do you need? e.g. plumber, AC, painter');
