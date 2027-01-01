@@ -55,6 +55,11 @@ main{padding:20px 16px}
    <div id="rlist"></div>
   </div>
   <div class="card">
+   <h3>🔧 الصنايعية</h3>
+   <p class="mute">كل الصنايعية المسجلين (اللي عليهم بلاغات الأول). البروفايل بيتوقف لوحده بعد 3 بلاغات.</p>
+   <div id="plist"></div>
+  </div>
+  <div class="card">
    <h3>ابحث عن عميل أو ضيفله نقط</h3>
    <div class="inl"><input type="text" id="ucode" placeholder="كود الحساب أو الإيميل" maxlength="120" dir="ltr"><button class="btn blue" id="find">بحث</button></div>
    <div id="uinfo" class="mute" style="margin-top:10px"></div>
@@ -89,7 +94,7 @@ async function stats() {
     [s.analyses_24h, 'تحليلات (24 ساعة)'], [a.c || 0, 'تحليلات (30 يوم)'], [a.paid || 0, 'منهم مدفوع'],
     [(s.topups_30d?.egp || 0) + ' ج', 'شحن (30 يوم)'], [usd(a.cost), 'تكلفة Claude (30 يوم)'],
     [usd(a.avg_search), 'متوسط تحليل بالبحث'], [usd(a.avg_quick), 'متوسط تحليل سريع'],
-    [s.listings || 0, 'إعلانات شغالة'], [s.listings_reported || 0, 'إعلانات عليها بلاغ'],
+    [s.listings || 0, 'إعلانات شغالة'], [s.listings_reported || 0, 'إعلانات عليها بلاغ'], [s.pros || 0, 'صنايعية ظاهرين'],
     [(s.listing_spends_30d?.points || 0) + ' نقطة', 'صرف على مميزات الإعلانات (30 يوم)'],
     [g.limit_bytes ? `${mb(g.db_bytes ?? g.images_bytes)} / ${mb(g.limit_bytes)}` : '—', `حجم الداتابيز بالميجا (${g.pct ?? 0}%)`],
     [g.est_capacity != null ? '≈ ' + YK.num(g.est_capacity) : '—', `إعلانات تقدر تشيلها (الصورة ≈ ${Math.round((g.avg_image || 0) / 1000)} كيلو)`],
@@ -162,6 +167,25 @@ async function loadReported() {
     acts.append(keep, rm); el.append(h, info, acts); box.append(el);
   });
 }
+async function loadPros() {
+  const d = await A('/api/admin/pros'), box = $('plist'); box.textContent = '';
+  if (!d.pros.length) { box.textContent = 'لسه مفيش صنايعية.'; return; }
+  d.pros.forEach(p => {
+    const el = document.createElement('div'); el.className = 't';
+    const h = document.createElement('div'); h.className = 'h';
+    const a = document.createElement('a'); a.href = p.url; a.target = '_blank'; a.textContent = `${p.name} · ${p.trade_name}`;
+    const c = document.createElement('span'); c.className = 'ltr'; c.textContent = p.code;
+    h.append(a, c);
+    const info = document.createElement('div'); info.className = 'mute';
+    const live = p.status === 'active' && p.expires_at > Date.now();
+    info.textContent = `${p.area ? p.area + '، ' : ''}${p.governorate} · ${p.rating_count ? '★ ' + p.rating + ' (' + p.rating_count + ')' : 'مفيش تقييمات'} · ${p.views} زيارة · ${p.status === 'hidden' ? '⚠️ متوقف' : live ? 'ظاهر لحد ' + YK.date(p.expires_at) : '⛔ خلص'} · ${p.email} · واتساب ${p.whatsapp}${p.reports ? ' · ' + p.reports + ' بلاغ: ' + (p.reasons || '') : ''}`;
+    const acts = document.createElement('div'); acts.className = 'acts';
+    if (p.status === 'hidden') { const keep = document.createElement('button'); keep.className = 'btn ghost'; keep.textContent = 'سليم، رجّعه'; keep.onclick = () => A('/api/admin/pros/' + p.id, { method: 'POST', body: { action: 'restore' } }).then(loadPros); acts.append(keep); }
+    const rm = document.createElement('button'); rm.className = 'btn reject'; rm.textContent = 'شيله';
+    rm.onclick = () => confirm('تشيل البروفايل ده؟') && A('/api/admin/pros/' + p.id, { method: 'POST', body: { action: 'remove' } }).then(loadPros);
+    acts.append(rm); el.append(h, info, acts); box.append(el);
+  });
+}
 async function decide(t, action, btn) {
   let note = '';
   if (action === 'approve' && !confirm(`اتأكدت إن ${t.amount_egp} جنيه وصلوا من الكود ${t.code}؟`)) return;
@@ -171,7 +195,7 @@ async function decide(t, action, btn) {
   catch (e) { setErr(YK.msg(e.code) + ' (' + e.code + ')'); btn.disabled = false; }
 }
 async function start() {
-  try { await stats(); await load(); await loadReported(); await loadQueue(); $('login').hidden = true; $('panel').hidden = false; $('logout').hidden = false; setErr(''); }
+  try { await stats(); await load(); await loadReported(); await loadPros(); await loadQueue(); $('login').hidden = true; $('panel').hidden = false; $('logout').hidden = false; setErr(''); }
   catch (e) { if (e.code === 'forbidden') { sessionStorage.removeItem(K); tok = ''; setErr('كلمة السر غلط.'); } else setErr(YK.msg(e.code)); }
 }
 $('enter').onclick = () => { tok = $('tok').value.trim(); sessionStorage.setItem(K, tok); start(); };
