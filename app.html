@@ -63,6 +63,7 @@ main{padding:22px 16px 10px}
 .loginbox span{display:block;color:#c9d0f2;font-size:14px;margin-bottom:10px}
 #gbtn{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;min-height:44px}
 #gbtn input{max-width:220px}
+#wabtn p{color:#c9d0f2!important}#wabtn p:last-child{color:#7ee2a8!important}
 .sell{border:2px solid var(--tag)}
 .sell select,.sell input[type=number]{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;font-size:16px;color:var(--ink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -110,8 +111,10 @@ main{padding:22px 16px 10px}
   <div class="acct" id="acct" hidden></div>
   <div class="welcome" id="welcome" hidden></div>
   <div class="loginbox" id="loginbox" hidden>
-   <b>ادخل بحساب جوجل وخد 3 تحليلات مجانية 🎁</b>
-   <span>من غير كلمة سر ولا تسجيل، ورصيدك بيفضل محفوظ لو غيّرت موبايلك.</span>
+   <b><span data-lang="ar">ادخل برقم الواتساب وخد 3 تحليلات مجانية 🎁</span><span data-lang="en">Sign in with WhatsApp and get 3 free analyses 🎁</span></b>
+   <span><span data-lang="ar">من غير إيميل ولا كلمة سر، ورقمك بيتفعّل في نفس الخطوة.</span><span data-lang="en">No email or password — your number is verified in the same step.</span></span>
+   <div id="wabtn" style="width:100%"></div>
+   <span style="margin-top:10px;font-size:14px;opacity:.85"><span data-lang="ar">أو ادخل بجوجل</span><span data-lang="en">or sign in with Google</span></span>
    <div id="gbtn"></div>
   </div>
   <form class="loginbox" id="phonebox" hidden>
@@ -240,6 +243,7 @@ main{padding:22px 16px 10px}
 
 <script src="assets/config.js"></script>
 <script src="assets/yk.js"></script>
+<script src="assets/walogin.js"></script>
 <script src="assets/areas.js"></script>
 <script>
 (() => {
@@ -592,7 +596,11 @@ document.addEventListener('visibilitychange', async () => {
   if (document.hidden || !me || !me.phone || me.phone_verified) return;
   try { const m = (await YK.call('/api/me')).me; if (m.phone_verified) { clearInterval(verifyPoll); me = m; $('verifywait').hidden = true; render(); showWelcome(); } else if (m.verify_taken) { clearInterval(verifyPoll); me = m; render(); } } catch {}
 });
-const showLogin = () => YK.signIn($('gbtn'), m => { me = m; setErr(''); render(); loadMine(); }, e => setErr(YK.msg(e.code)));
+const showLogin = () => {
+  const onMe = m => { me = m; setErr(''); render(); loadMine(); };
+  YKWA.button($('wabtn'), m => { onMe(m); if (m.phone_verified) showWelcome(); }, e => setErr(e.code === 'login_expired' ? L('الكود خلص، دوس «ادخل برقم الواتساب» تاني.', 'The code expired, tap “Continue with WhatsApp” again.') : YK.msg(e.code)));
+  YK.signIn($('gbtn'), onMe, e => setErr(YK.msg(e.code)));
+};
 YK.ensure().then(m => { me = m; if (!me) showLogin(); render(); loadMine(); }).catch(e => setErr(YK.msg(e.code)));
 })();
 </script>
